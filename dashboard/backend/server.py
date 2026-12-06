@@ -39,6 +39,8 @@ async def cors_middleware(request: web.Request, handler):
     resp.headers["Access-Control-Allow-Methods"] = "GET, POST, PATCH, OPTIONS"
     resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
     resp.headers["Access-Control-Allow-Private-Network"] = "true"
+    if request.path == "/" or request.path.startswith("/static/"):
+        resp.headers["Cache-Control"] = "no-store"
     return resp
 
 
@@ -63,7 +65,8 @@ def create_app() -> web.Application:
         )
 
     async def state_handler(request: web.Request) -> web.Response:
-        return web.json_response(manager.get_public_state(include_frames=False))
+        inc = request.query.get("include_frames", "0") in ("1", "true", "yes")
+        return web.json_response(manager.get_public_state(include_frames=inc))
 
     async def vehicles_handler(request: web.Request) -> web.Response:
         return web.json_response({"vehicles": VEHICLES})
@@ -146,10 +149,9 @@ def create_app() -> web.Application:
                         data = json.loads(msg.data)
                     except Exception:
                         continue
-                    await manager.handle_module_message(data)
+                    await manager.handle_module_message(data, ws=ws)
         finally:
             await manager.on_module_disconnected(ws)
-            print("[Backend] ADAS Module / Simulation disconnected", flush=True)
         return ws
 
     async def on_startup(app: web.Application) -> None:

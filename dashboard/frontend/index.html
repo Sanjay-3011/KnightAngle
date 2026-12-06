@@ -134,20 +134,35 @@
   <!-- ==================== SCREEN 1: HOME (CONNECT) ==================== -->
   <div id="view-home" class="min-h-[844px] w-full max-w-[390px] mx-auto px-page-margin pt-gutter-lg pb-gutter-xl flex flex-col justify-between gap-gutter-lg">
 
-    <!-- 1. Top Bar -->
-    <header class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
-      <div class="flex items-center gap-gutter-sm">
-        <div class="w-11 h-11 rounded-md bg-surface-container border border-outline-variant flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-headline-md text-emerald" aria-hidden="true">precision_manufacturing</span>
+    <!-- 1. Top Bar (ADAS Module Status Card) -->
+    <header id="home-module-card" class="rounded-xl bg-surface-container/90 backdrop-blur-md border border-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <div id="home-module-icon-box" class="relative w-11 h-11 rounded-md bg-surface-container-high flex items-center justify-center shrink-0">
+          <svg id="home-module-chip-svg" viewBox="0 0 24 24" class="w-6 h-6 text-on-surface-variant" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="7" y="7" width="10" height="10" rx="1.5"></rect>
+            <rect x="10" y="10" width="4" height="4" rx="0.5"></rect>
+            <path d="M9 3v4M12 3v4M15 3v4M9 17v4M12 17v4M15 17v4M3 9h4M3 12h4M3 15h4M17 9h4M17 12h4M17 15h4"></path>
+          </svg>
+          <span id="home-module-dot" class="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-on-surface-variant ring-2 ring-surface-container" aria-hidden="true"></span>
         </div>
-        <div>
-          <h1 class="font-headline text-headline-md text-on-surface tracking-tight">KnightAngle</h1>
+        <div class="flex flex-col min-w-0 leading-tight">
+          <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">ADAS MODULE</span>
+          <span id="home-module-text" class="font-title text-title-md text-on-surface-variant mt-0.5">Not connected</span>
         </div>
       </div>
 
-      <div id="home-module-chip" class="min-h-[48px] px-gutter-md rounded-full bg-surface-container-high border border-outline-variant inline-flex items-center gap-gutter-xs text-on-surface-variant">
-        <span id="home-module-dot" class="h-2.5 w-2.5 rounded-full bg-on-surface-variant shrink-0" aria-hidden="true"></span>
-        <span id="home-module-text" class="font-label text-label-sm whitespace-nowrap">ADAS module not connected</span>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <svg id="home-module-signal-icon" viewBox="0 0 24 20" class="w-5 h-4 text-on-surface-variant opacity-45" fill="currentColor" aria-hidden="true">
+          <rect x="2" y="14" width="2.4" height="4" rx="1"></rect>
+          <rect x="6.5" y="11" width="2.4" height="7" rx="1"></rect>
+          <rect x="11" y="8" width="2.4" height="10" rx="1"></rect>
+          <rect x="15.5" y="5" width="2.4" height="13" rx="1"></rect>
+          <rect x="20" y="2" width="2.4" height="16" rx="1"></rect>
+        </svg>
+        <svg id="home-module-battery-icon" viewBox="0 0 24 16" class="w-5 h-4 text-on-surface-variant opacity-55" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <rect x="1.5" y="2.5" width="18" height="11" rx="2"></rect>
+          <path d="M21 6v4" stroke-linecap="round" stroke-width="2"></path>
+        </svg>
       </div>
     </header>
 
@@ -189,7 +204,7 @@
         </div>
 
         <div class="relative">
-          <select id="vehicle-select" class="w-full min-h-[48px] pl-gutter-md pr-gutter-xl rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-body text-body-sm appearance-none focus:outline-none focus:ring-2 focus:ring-emerald focus:border-emerald">
+          <select id="vehicle-select" style="background-image: none;" class="w-full min-h-[48px] pl-gutter-md pr-gutter-xl rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-body text-body-sm appearance-none focus:outline-none focus:ring-2 focus:ring-emerald focus:border-emerald">
             <option value="nexon">Tata Nexon (2024) — Front ADAS Camera</option>
             <option value="harrier">Tata Harrier (2023) — Front ADAS Camera</option>
             <option value="xuv700">Mahindra XUV700 (2023) — Front ADAS Camera</option>
@@ -286,26 +301,18 @@
         </button>
       </div>
 
-      <div id="sim-viewport" role="tabpanel" aria-labelledby="tab-oem" class="relative rounded-md bg-surface-container-low border border-emerald/40 overflow-hidden select-none touch-none cursor-ns-resize flex flex-col justify-between" style="min-height: 224px;">
-        <div class="relative z-10 flex items-center justify-between p-gutter-sm">
-          <span id="sim-status-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-emerald text-on-emerald font-mono text-mono-sm">CERTIFIED</span>
-          <button id="btn-fullscreen" type="button" aria-label="Full screen landscape" class="min-h-[48px] min-w-[48px] rounded-md bg-surface-container/90 border border-outline-variant text-on-surface inline-flex items-center justify-center hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
-            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fullscreen</span>
-          </button>
-        </div>
+      <div id="sim-viewport" role="tabpanel" aria-labelledby="tab-oem" class="relative rounded-md bg-[#090d16] border border-emerald/40 overflow-hidden select-none touch-none" style="min-height: 204px;">
+        <button id="btn-fullscreen" type="button" aria-label="Full screen landscape" class="absolute top-2 right-2 z-10 min-h-[48px] min-w-[48px] rounded-md bg-surface-container/85 border border-outline-variant text-on-surface inline-flex items-center justify-center hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">fullscreen</span>
+        </button>
 
         <!-- Simulation Feed Image Area -->
-        <div class="relative w-full h-[176px] flex items-center justify-center bg-[#090d16] overflow-hidden">
+        <div class="relative w-full h-[204px] flex items-center justify-center bg-[#090d16] overflow-hidden">
           <img id="sim-feed-img" alt="Simulation optical feed" class="hidden w-full h-full object-contain pointer-events-none select-none" />
           <div id="sim-feed-placeholder" class="flex flex-col items-center justify-center gap-gutter-xs px-gutter-md text-center">
             <span class="material-symbols-outlined text-headline-lg text-on-surface-variant" aria-hidden="true">videocam_off</span>
             <span class="font-mono text-mono-sm text-on-surface-variant">Waiting for simulation feed</span>
           </div>
-        </div>
-
-        <div class="px-gutter-md py-gutter-xs flex items-center justify-center gap-gutter-xs text-on-surface-variant bg-surface-container-low/95">
-          <span class="material-symbols-outlined text-body-md" aria-hidden="true">swipe_vertical</span>
-          <span class="font-body text-body-sm">drag up or down to tilt the floor 1 degree</span>
         </div>
       </div>
     </section>
@@ -578,10 +585,7 @@
   <div id="landscape-modal" class="hidden fixed inset-0 z-50 bg-surface/95 backdrop-blur-md flex flex-col items-center justify-center p-gutter-md">
     <div class="w-full max-w-[740px] rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
       <div class="flex items-center justify-between gap-gutter-sm">
-        <div class="flex items-center gap-gutter-sm">
-          <span id="landscape-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-emerald text-on-emerald font-mono text-mono-sm">CERTIFIED</span>
-          <span id="landscape-title" class="font-headline text-title-md text-on-surface">OEM ADAS feed</span>
-        </div>
+        <span id="landscape-title" class="font-headline text-title-md text-on-surface">OEM ADAS feed</span>
         <button id="btn-close-landscape" type="button" aria-label="Close landscape view" class="min-h-[48px] min-w-[48px] rounded-md bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface">
           <span class="material-symbols-outlined" aria-hidden="true">close</span>
         </button>

@@ -175,11 +175,23 @@ python3 main.py
 | `R` | Reset vehicle orientation to level ground |
 | `Q` | Graceful exit & shutdown |
 
-### 6.4 Automated Verification Suite
+### 6.4 Technician Dashboard & Cloud Backend
+Launch the mobile Technician Dashboard backend (`dashboard/backend/server.py`) and connect it to the live simulation:
+```bash
+# Terminal 1: Start Dashboard Backend (http://localhost:8000)
+python3 -m dashboard.backend.server
+
+# Terminal 2: Start Simulation (with CoppeliaSim, or add --synthetic without CoppeliaSim)
+python3 main.py
+```
+- Open `http://localhost:8000` (or `https://knight-angle.vercel.app/` when running the backend locally on the same machine).
+- The dashboard stays in `Not connected` until `main.py` starts, then streams the three optical feeds (`Traditional bay`, `Smart target`, `OEM ADAS feed`), live Dual-IMU telemetry/waveforms, guided 3-stage calibration (`Scan` → `Auto correct` → `Calibrate`), and printable PDF calibration reports persisted in SQLite (`dashboard/data/knightangle.db`).
+
+### 6.5 Automated Verification Suite
 Run empirical multi-point sweep across $-10^\circ$ to $+10^\circ$ incline:
 ```bash
 python3 verify_calibration.py
 ```
 
-### 6.5 Smartphone Physical Digital Twin
+### 6.6 Smartphone Physical Digital Twin
 Open `http://<your-ip>:8080` in your smartphone browser to tilt your physical device and observe the digital twin vehicle tilt in real time!

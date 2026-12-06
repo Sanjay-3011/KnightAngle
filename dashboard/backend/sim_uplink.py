@@ -89,27 +89,26 @@ class SimUplinkClient:
     ) -> None:
         now = time.monotonic()
         include_frames = (now - self._last_frame_ts) >= self._frame_interval
-        payload: Dict[str, Any] = {
-            "type": "telemetry",
+        item: Dict[str, Any] = {
             "telemetry": telemetry,
             "sensors": sensors or {"imu1": True, "cam": True, "imu2": True},
         }
         if include_frames:
             self._last_frame_ts = now
-            payload["frames"] = {
-                "traditional": _encode_jpeg_b64(uncomp_frame),
-                "smart": _encode_jpeg_b64(warped_target),
-                "oem": _encode_jpeg_b64(calib_frame),
-            }
+            # Copy small buffers only when frame slot opens; JPEG encode runs on background thread
+            item["raw_frames"] = (
+                uncomp_frame.copy() if uncomp_frame is not None else None,
+                warped_target.copy() if warped_target is not None else None,
+                calib_frame.copy() if calib_frame is not None else None,
+            )
 
-        # Drop stale queued update if backend is temporarily busy so latency stays low
         if self._outbound.full():
             try:
                 self._outbound.get_nowait()
             except queue.Empty:
                 pass
         try:
-            self._outbound.put_nowait(payload)
+            self._outbound.put_nowait(item)
         except queue.Full:
             pass
 
@@ -152,11 +151,29 @@ class SimUplinkClient:
                                     break
 
                         async def writer() -> None:
+                            last_sent = time.monotonic()
                             while not self._stop_event.is_set() and not ws.closed:
                                 try:
                                     item = self._outbound.get_nowait()
-                                    await ws.send_json(item)
+                                    payload: Dict[str, Any] = {
+                                        "type": "telemetry",
+                                        "telemetry": item["telemetry"],
+                                        "sensors": item["sensors"],
+                                    }
+                                    raw_frames = item.get("raw_frames")
+                                    if raw_frames is not None:
+                                        u_f, s_f, o_f = raw_frames
+                                        payload["frames"] = {
+                                            "traditional": _encode_jpeg_b64(u_f),
+                                            "smart": _encode_jpeg_b64(s_f),
+                                            "oem": _encode_jpeg_b64(o_f),
+                                        }
+                                    await ws.send_json(payload)
+                                    last_sent = time.monotonic()
                                 except queue.Empty:
+                                    if (time.monotonic() - last_sent) >= 1.5:
+                                        await ws.send_json({"type": "heartbeat"})
+                                        last_sent = time.monotonic()
                                     await asyncio.sleep(0.02)
 
                         read_task = asyncio.create_task(reader())

@@ -125,6 +125,28 @@
 
   let ws = null;
   let reconnectTimer = null;
+  let pollTimer = null;
+
+  async function pollStateFallback() {
+    if (ws && ws.readyState === WebSocket.OPEN) return;
+    try {
+      const inc = currentScreen === 'bay' ? '?include_frames=1' : '';
+      const resp = await fetch(apiUrl(`/api/state${inc}`), { cache: 'no-store' });
+      if (resp.ok) {
+        const data = await resp.json();
+        applyFullState(data);
+        return;
+      }
+    } catch (_) {}
+    state.module_connected = false;
+    state.sensors = { imu1: false, cam: false, imu2: false };
+    renderConnectionStatus();
+  }
+
+  function startFallbackPolling() {
+    if (pollTimer) return;
+    pollTimer = setInterval(pollStateFallback, 750);
+  }
 
   function connectWS() {
     if (reconnectTimer) {
@@ -134,8 +156,21 @@
     if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
       try { ws.close(); } catch (_) {}
     }
-    const url = wsUrl('/ws/dashboard');
-    ws = new WebSocket(url);
+    try {
+      const url = wsUrl('/ws/dashboard');
+      ws = new WebSocket(url);
+    } catch (err) {
+      console.warn('WebSocket blocked, using HTTP polling fallback:', err);
+      startFallbackPolling();
+      return;
+    }
+
+    ws.onopen = () => {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    };
 
     ws.onmessage = (evt) => {
       try {
@@ -151,13 +186,13 @@
     };
 
     ws.onclose = () => {
-      state.module_connected = false;
-      state.sensors = { imu1: false, cam: false, imu2: false };
-      renderConnectionStatus();
-      reconnectTimer = setTimeout(connectWS, 1000);
+      startFallbackPolling();
+      pollStateFallback();
+      reconnectTimer = setTimeout(connectWS, 1500);
     };
 
     ws.onerror = () => {
+      startFallbackPolling();
       try { ws.close(); } catch (_) {}
     };
   }
@@ -232,18 +267,32 @@
     const connected = !!state.module_connected;
     const s = state.sensors || { imu1: false, cam: false, imu2: false };
 
-    // Home top chip
-    const homeChip = $('home-module-chip');
+    // Home top ADAS module card
+    const homeCard = $('home-module-card');
+    const homeIconBox = $('home-module-icon-box');
+    const homeChipSvg = $('home-module-chip-svg');
     const homeDot = $('home-module-dot');
     const homeText = $('home-module-text');
+    const homeSignal = $('home-module-signal-icon');
+    const homeBattery = $('home-module-battery-icon');
     if (connected) {
-      homeChip.className = 'min-h-[48px] px-gutter-md rounded-full bg-emerald-container border border-emerald/50 inline-flex items-center gap-gutter-xs text-on-emerald-container';
-      homeDot.className = 'h-2.5 w-2.5 rounded-full bg-emerald shrink-0';
-      homeText.textContent = 'ADAS module connected';
+      homeCard.className = 'rounded-xl bg-surface-container/90 backdrop-blur-md border border-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md';
+      homeIconBox.className = 'relative w-11 h-11 rounded-md bg-surface-container-high flex items-center justify-center shrink-0';
+      homeChipSvg.setAttribute('class', 'w-6 h-6 text-emerald');
+      homeDot.className = 'animate-dot-blink absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald ring-2 ring-surface-container';
+      homeText.className = 'font-title text-title-md text-emerald mt-0.5';
+      homeText.textContent = 'Connected';
+      homeSignal.setAttribute('class', 'w-5 h-4 text-on-surface-variant opacity-80');
+      homeBattery.setAttribute('class', 'w-5 h-4 text-on-surface-variant opacity-80');
     } else {
-      homeChip.className = 'min-h-[48px] px-gutter-md rounded-full bg-surface-container-high border border-outline-variant inline-flex items-center gap-gutter-xs text-on-surface-variant';
-      homeDot.className = 'h-2.5 w-2.5 rounded-full bg-on-surface-variant shrink-0';
-      homeText.textContent = 'ADAS module not connected';
+      homeCard.className = 'rounded-xl bg-surface-container/90 backdrop-blur-md border border-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md';
+      homeIconBox.className = 'relative w-11 h-11 rounded-md bg-surface-container-high flex items-center justify-center shrink-0';
+      homeChipSvg.setAttribute('class', 'w-6 h-6 text-on-surface-variant');
+      homeDot.className = 'absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-on-surface-variant ring-2 ring-surface-container';
+      homeText.className = 'font-title text-title-md text-on-surface-variant mt-0.5';
+      homeText.textContent = 'Not connected';
+      homeSignal.setAttribute('class', 'w-5 h-4 text-on-surface-variant opacity-35');
+      homeBattery.setAttribute('class', 'w-5 h-4 text-on-surface-variant opacity-45');
     }
 
     // Bay top chip
@@ -488,30 +537,16 @@
     });
 
     const viewport = $('sim-viewport');
-    const badge = $('sim-status-badge');
-    const lsBadge = $('landscape-badge');
     const lsTitle = $('landscape-title');
 
     if (tab === 'traditional') {
-      viewport.className = 'relative rounded-md bg-surface-container-low border border-orange/50 overflow-hidden select-none touch-none cursor-ns-resize flex flex-col justify-between';
-      badge.textContent = 'REJECTED';
-      badge.className = 'px-gutter-sm py-gutter-xs rounded-full bg-orange text-on-orange font-mono text-mono-sm';
-      lsBadge.textContent = 'REJECTED';
-      lsBadge.className = badge.className;
+      viewport.className = 'relative rounded-md bg-[#090d16] border border-orange/50 overflow-hidden select-none touch-none';
       lsTitle.textContent = 'Traditional bay';
     } else if (tab === 'smart') {
-      viewport.className = 'relative rounded-md bg-surface-container-low border border-amber/50 overflow-hidden select-none touch-none cursor-ns-resize flex flex-col justify-between';
-      badge.textContent = 'COMPENSATING';
-      badge.className = 'px-gutter-sm py-gutter-xs rounded-full bg-amber text-on-amber font-mono text-mono-sm';
-      lsBadge.textContent = 'COMPENSATING';
-      lsBadge.className = badge.className;
+      viewport.className = 'relative rounded-md bg-[#090d16] border border-amber/50 overflow-hidden select-none touch-none';
       lsTitle.textContent = 'Smart target';
     } else {
-      viewport.className = 'relative rounded-md bg-surface-container-low border border-emerald/40 overflow-hidden select-none touch-none cursor-ns-resize flex flex-col justify-between';
-      badge.textContent = 'CERTIFIED';
-      badge.className = 'px-gutter-sm py-gutter-xs rounded-full bg-emerald text-on-emerald font-mono text-mono-sm';
-      lsBadge.textContent = 'CERTIFIED';
-      lsBadge.className = badge.className;
+      viewport.className = 'relative rounded-md bg-[#090d16] border border-emerald/40 overflow-hidden select-none touch-none';
       lsTitle.textContent = 'OEM ADAS feed';
     }
 
@@ -774,37 +809,25 @@
     });
   });
 
-  // Vertical Drag to Tilt Floor 1 deg + Horizontal Swipe Between Tabs
+  // Horizontal Swipe Between Feed Tabs
   const simViewport = $('sim-viewport');
-  let dragActive = false;
-  let dragStartX = 0;
-  let dragStartY = 0;
-  let lastStepY = 0;
+  let swipeActive = false;
+  let swipeStartX = 0;
+  let swipeStartY = 0;
 
   simViewport.addEventListener('pointerdown', (e) => {
     if (e.target.closest('#btn-fullscreen')) return;
-    dragActive = true;
-    dragStartX = e.clientX;
-    dragStartY = e.clientY;
-    lastStepY = e.clientY;
+    swipeActive = true;
+    swipeStartX = e.clientX;
+    swipeStartY = e.clientY;
     simViewport.setPointerCapture(e.pointerId);
   });
 
-  simViewport.addEventListener('pointermove', (e) => {
-    if (!dragActive) return;
-    const dyStep = lastStepY - e.clientY;
-    if (Math.abs(dyStep) >= 32) {
-      const degDelta = dyStep > 0 ? 1.0 : -1.0;
-      lastStepY = e.clientY;
-      sendCommand({ action: 'tilt_delta', delta_pitch: degDelta });
-    }
-  });
-
   simViewport.addEventListener('pointerup', (e) => {
-    if (!dragActive) return;
-    dragActive = false;
-    const dx = e.clientX - dragStartX;
-    const dy = e.clientY - dragStartY;
+    if (!swipeActive) return;
+    swipeActive = false;
+    const dx = e.clientX - swipeStartX;
+    const dy = e.clientY - swipeStartY;
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
       const order = ['traditional', 'smart', 'oem'];
       const idx = order.indexOf(state.active_tab);
@@ -937,6 +960,7 @@
   // Init
   detectBackendOrigin().then(() => {
     loadSessions();
+    pollStateFallback();
     connectWS();
   });
   requestAnimationFrame(animateTelemetryCards);

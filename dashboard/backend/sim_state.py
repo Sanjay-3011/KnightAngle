@@ -5,6 +5,7 @@ Bridges connected ADAS Module / Simulation (/ws/module) with Technician Dashboar
 
 import asyncio
 import base64
+import math
 import time
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Set
@@ -151,29 +152,42 @@ class CalibrationStateManager:
         })
         await self.broadcast_state(include_frames=True)
 
-    async def on_module_disconnected(self, ws: Optional[web.WebSocketResponse] = None) -> None:
+    async def on_module_disconnected(self, ws: Optional[web.WebSocketResponse] = None, reason: str = "closed") -> None:
         if ws is not None and self.module_ws is not None and ws is not self.module_ws:
             return
         if self._workflow_task and not self._workflow_task.done():
             self._workflow_task.cancel()
+        old_ws = self.module_ws
         self.module_ws = None
+        if old_ws is not None and not old_ws.closed and ws is None:
+            try:
+                await old_ws.close()
+            except Exception:
+                pass
         if self.module_connected:
             self.module_connected = False
             self.sensors = {"imu1": False, "cam": False, "imu2": False}
             self.frames_b64 = {"traditional": None, "smart": None, "oem": None}
             self.frames_bytes = {"traditional": None, "smart": None, "oem": None}
             self.append_log("ADAS module disconnected")
+            print(f"[Backend] ADAS Module disconnected ({reason})", flush=True)
             await self.broadcast_state(include_frames=True)
 
     async def check_heartbeat_loop(self) -> None:
         while True:
             await asyncio.sleep(0.5)
             if self.module_connected and (time.monotonic() - self.last_heartbeat) > HEARTBEAT_TIMEOUT_SEC:
-                await self.on_module_disconnected()
+                await self.on_module_disconnected(reason="heartbeat timeout")
 
-    async def handle_module_message(self, data: Dict[str, Any]) -> None:
+    async def handle_module_message(self, data: Dict[str, Any], ws: Optional[web.WebSocketResponse] = None) -> None:
         self.last_heartbeat = time.monotonic()
+        if not self.module_connected and ws is not None:
+            await self.on_module_connected(ws)
+
         msg_type = data.get("type", "telemetry")
+
+        if msg_type == "heartbeat":
+            return
 
         if msg_type == "hello":
             if data.get("module_info"):
@@ -189,6 +203,8 @@ class CalibrationStateManager:
 
             telemetry = data.get("telemetry", {})
             for k, v in telemetry.items():
+                if isinstance(v, float) and not math.isfinite(v):
+                    v = 0.0
                 self.live_telemetry[k] = v
 
             # Keep captured cards live once past the initial scan reveal
@@ -270,6 +286,7 @@ class CalibrationStateManager:
             if self.module_connected:
                 self.append_log("ADAS module connected")
             await self.send_to_module({"type": "command", "action": "set_compensation", "enabled": False})
+            await self.send_to_module({"type": "command", "action": "reset_bay"})
             await self.broadcast_state(include_frames=False)
             return {"ok": True}
 
@@ -334,11 +351,10 @@ class CalibrationStateManager:
             self.append_log("Environmental error estimated")
             await self.broadcast_state(include_frames=False)
 
-            # Stage D: Auto correct runs automatically
+            # Stage D: Auto correct computes inverse homography preview without turning OEM calibration ON yet
             await asyncio.sleep(0.55)
             self.flow_state = "auto_correcting"
             self.active_tab = "smart"
-            await self.send_to_module({"type": "command", "action": "set_compensation", "enabled": True})
             await self.send_to_module({"type": "command", "action": "auto_correct"})
             await self.broadcast_state(include_frames=False)
 

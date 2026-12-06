@@ -545,9 +545,11 @@ def main():
     detectors, is_modern_api = get_aruco_detectors()
 
     # Track dynamic floor incline angles (Error A)
-    platform_pitch = 1.0
-    platform_roll = -0.12
+    # OEM compensation starts OFF by default; turned ON only when Calibration starts in dashboard or 'V' key is pressed in GUI.
+    platform_pitch = 0.0
+    platform_roll = 0.0
     compensation_enabled = False
+    warp_preview_active = False
 
     # 6. Connect Simulation Uplink to Dashboard Backend (now that simulation is active!)
     uplink = SimUplinkClient(backend_url=args.backend)
@@ -588,16 +590,23 @@ def main():
                     if "roll" in cmd:
                         platform_roll = float(np.clip(cmd.get("roll", platform_roll), -10.0, 10.0))
                 elif action == "set_compensation":
-                    compensation_enabled = bool(cmd.get("enabled", True))
+                    compensation_enabled = bool(cmd.get("enabled", False))
+                    if not compensation_enabled:
+                        warp_preview_active = False
+                elif action == "reset_bay":
+                    compensation_enabled = False
+                    warp_preview_active = False
                 elif action == "start_scan":
                     compensation_enabled = False
+                    warp_preview_active = False
                     print("[Dashboard] Stage 01 Scan started", flush=True)
                 elif action == "auto_correct":
-                    compensation_enabled = True
-                    print("[Dashboard] Stage 02 Auto correct: H_A^-1 warp computed", flush=True)
+                    warp_preview_active = True
+                    print("[Dashboard] Stage 02 Auto correct: H_A^-1 warp preview computed", flush=True)
                 elif action == "start_calibration":
                     compensation_enabled = True
-                    print("[Dashboard] Stage 03 OEM calibration routine started", flush=True)
+                    warp_preview_active = True
+                    print("[Dashboard] Stage 03 OEM calibration routine started (V ON)", flush=True)
 
             # 0b. Sync with Phone IMU Digital Twin if connected
             if latest_imu_data.get("connected", False):
@@ -633,9 +642,15 @@ def main():
             # Math Engine Step 2: Inverse Homography Warping for Floor Slope A
             if compensation_enabled:
                 warped_target, H = warp_engine.warp_target(base_oem_target, pitch_deg=imu1[0], roll_deg=imu1[1])
+                smart_target_feed = warped_target
+            elif warp_preview_active:
+                warped_target = base_oem_target.copy()
+                H = np.eye(3)
+                smart_target_feed, _ = warp_engine.warp_target(base_oem_target, pitch_deg=imu1[0], roll_deg=imu1[1])
             else:
                 warped_target = base_oem_target.copy()
                 H = np.eye(3)
+                smart_target_feed = warped_target
 
             # Stream warped texture onto CoppeliaSim DisplayScreen in real time
             if sim is not None and screen_tex_id is not None:
@@ -734,7 +749,7 @@ def main():
             # Stream telemetry & 3 simulation images to Technician Dashboard Backend
             uplink.publish(
                 uncomp_frame=uncomp_frame,
-                warped_target=warped_target,
+                warped_target=smart_target_feed,
                 calib_frame=annotated_calib_for_web,
                 telemetry={
                     "imu1_pitch": float(imu1[0]),
@@ -780,55 +795,71 @@ def main():
 
             # Interactive Keyboard Event Handling
             if not args.no_gui:
-                key = cv2.waitKey(1) & 0xFF
-                if key in (ord('q'), ord('Q')):
-                    print("[KnightAngle] 'q' pressed. Shutting down...", flush=True)
-                    break
-                elif key in (ord('w'), ord('W')):
-                    platform_pitch += 2.0
-                    print(f"[FLOOR TILT] >>> PITCH: {platform_pitch:+.1f} deg | ROLL: {platform_roll:+.1f} deg <<<", flush=True)
-                elif key in (ord('s'), ord('S')):
-                    platform_pitch -= 2.0
-                    print(f"[FLOOR TILT] >>> PITCH: {platform_pitch:+.1f} deg | ROLL: {platform_roll:+.1f} deg <<<", flush=True)
-                elif key in (ord('d'), ord('D')):
-                    platform_roll += 2.0
-                    print(f"[FLOOR TILT] >>> PITCH: {platform_pitch:+.1f} deg | ROLL: {platform_roll:+.1f} deg <<<", flush=True)
-                elif key in (ord('a'), ord('A')):
-                    platform_roll -= 2.0
-                    print(f"[FLOOR TILT] >>> PITCH: {platform_pitch:+.1f} deg | ROLL: {platform_roll:+.1f} deg <<<", flush=True)
-                elif key == ord('1'):
-                    platform_pitch = 0.0
-                    platform_roll = 0.0
-                    print("[PRESET 1] >>> FLAT GARAGE BAY (0.0 deg) <<<", flush=True)
-                elif key == ord('2'):
-                    platform_pitch = 5.0
-                    platform_roll = 0.0
-                    print("[PRESET 2] >>> MODERATE INCLINE (PITCH +5.0 deg) <<<", flush=True)
-                elif key == ord('3'):
-                    platform_pitch = 10.0
-                    platform_roll = 0.0
-                    print("[PRESET 3] >>> STEEP RAMP INCLINE (PITCH +10.0 deg) <<<", flush=True)
-                elif key == ord('4'):
-                    platform_pitch = -5.0
-                    platform_roll = 0.0
-                    print("[PRESET 4] >>> DOWNHILL SLOPE (PITCH -5.0 deg) <<<", flush=True)
-                elif key == ord('5'):
-                    platform_pitch = 0.0
-                    platform_roll = 5.0
-                    print("[PRESET 5] >>> LATERAL UNEVEN FLOOR (ROLL +5.0 deg) <<<", flush=True)
-                elif key in (ord('v'), ord('V')):
-                    compensation_enabled = not compensation_enabled
-                    state_str = "ACTIVE (Compensating floor error)" if compensation_enabled else "BYPASS (Uncompensated / Raw Target)"
-                    print(f"\n[A/B VERIFICATION] >>> KNIGHTANGLE COMPENSATION: {state_str} <<<", flush=True)
-                elif key in (ord('r'), ord('R')):
-                    platform_pitch = 0.0
-                    platform_roll = 0.0
-                    print("[FLOOR TILT] >>> RESET TO FLAT (0.0 deg) <<<", flush=True)
-                elif key in (ord('b'), ord('B')):
-                    human_mounting_error[0] += 1.5
-                    if human_mounting_error[0] > 6.0:
-                        human_mounting_error = [1.5, -0.8, 0.0]
-                    print(f"[MOUNTING ERROR B1] >>> PERTURBED TO PITCH: {human_mounting_error[0]:.1f} deg <<<", flush=True)
+                raw_key = cv2.waitKeyEx(1)
+                if raw_key != -1:
+                    # Handle extended arrow keys cleanly without masking into ASCII ('R'/'Q'/'S')
+                    if raw_key in (65362, 2490368, 1114002, 63232):  # Up Arrow
+                        platform_pitch += 2.0
+                        print(f"[FLOOR TILT] >>> PITCH: {platform_pitch:+.1f} deg | ROLL: {platform_roll:+.1f} deg <<<", flush=True)
+                    elif raw_key in (65364, 2621440, 1114004, 63233):  # Down Arrow
+                        platform_pitch -= 2.0
+                        print(f"[FLOOR TILT] >>> PITCH: {platform_pitch:+.1f} deg | ROLL: {platform_roll:+.1f} deg <<<", flush=True)
+                    elif raw_key in (65363, 2555904, 1114003, 63235):  # Right Arrow
+                        platform_roll += 2.0
+                        print(f"[FLOOR TILT] >>> PITCH: {platform_pitch:+.1f} deg | ROLL: {platform_roll:+.1f} deg <<<", flush=True)
+                    elif raw_key in (65361, 2424832, 1114001, 63234):  # Left Arrow
+                        platform_roll -= 2.0
+                        print(f"[FLOOR TILT] >>> PITCH: {platform_pitch:+.1f} deg | ROLL: {platform_roll:+.1f} deg <<<", flush=True)
+                    else:
+                        key = raw_key & 0xFF
+                        if key in (ord('q'), ord('Q')):
+                            print("[KnightAngle] 'q' pressed. Shutting down...", flush=True)
+                            break
+                        elif key in (ord('w'), ord('W')):
+                            platform_pitch += 2.0
+                            print(f"[FLOOR TILT] >>> PITCH: {platform_pitch:+.1f} deg | ROLL: {platform_roll:+.1f} deg <<<", flush=True)
+                        elif key in (ord('s'), ord('S')):
+                            platform_pitch -= 2.0
+                            print(f"[FLOOR TILT] >>> PITCH: {platform_pitch:+.1f} deg | ROLL: {platform_roll:+.1f} deg <<<", flush=True)
+                        elif key in (ord('d'), ord('D')):
+                            platform_roll += 2.0
+                            print(f"[FLOOR TILT] >>> PITCH: {platform_pitch:+.1f} deg | ROLL: {platform_roll:+.1f} deg <<<", flush=True)
+                        elif key in (ord('a'), ord('A')):
+                            platform_roll -= 2.0
+                            print(f"[FLOOR TILT] >>> PITCH: {platform_pitch:+.1f} deg | ROLL: {platform_roll:+.1f} deg <<<", flush=True)
+                        elif key == ord('1'):
+                            platform_pitch = 0.0
+                            platform_roll = 0.0
+                            print("[PRESET 1] >>> FLAT GARAGE BAY (0.0 deg) <<<", flush=True)
+                        elif key == ord('2'):
+                            platform_pitch = 5.0
+                            platform_roll = 0.0
+                            print("[PRESET 2] >>> MODERATE INCLINE (PITCH +5.0 deg) <<<", flush=True)
+                        elif key == ord('3'):
+                            platform_pitch = 10.0
+                            platform_roll = 0.0
+                            print("[PRESET 3] >>> STEEP RAMP INCLINE (PITCH +10.0 deg) <<<", flush=True)
+                        elif key == ord('4'):
+                            platform_pitch = -5.0
+                            platform_roll = 0.0
+                            print("[PRESET 4] >>> DOWNHILL SLOPE (PITCH -5.0 deg) <<<", flush=True)
+                        elif key == ord('5'):
+                            platform_pitch = 0.0
+                            platform_roll = 5.0
+                            print("[PRESET 5] >>> LATERAL UNEVEN FLOOR (ROLL +5.0 deg) <<<", flush=True)
+                        elif key in (ord('v'), ord('V')):
+                            compensation_enabled = not compensation_enabled
+                            state_str = "ACTIVE (Compensating floor error)" if compensation_enabled else "BYPASS (Uncompensated / Raw Target)"
+                            print(f"\n[A/B VERIFICATION] >>> KNIGHTANGLE COMPENSATION: {state_str} <<<", flush=True)
+                        elif key in (ord('r'), ord('R')):
+                            platform_pitch = 0.0
+                            platform_roll = 0.0
+                            print("[FLOOR TILT] >>> RESET TO FLAT (0.0 deg) <<<", flush=True)
+                        elif key in (ord('b'), ord('B')):
+                            human_mounting_error[0] += 1.5
+                            if human_mounting_error[0] > 6.0:
+                                human_mounting_error = [1.5, -0.8, 0.0]
+                            print(f"[MOUNTING ERROR B1] >>> PERTURBED TO PITCH: {human_mounting_error[0]:.1f} deg <<<", flush=True)
             else:
                 time.sleep(0.03)
 
