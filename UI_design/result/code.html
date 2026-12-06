@@ -1,0 +1,326 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Result — KnightAngle Technician Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0B1220',
+        'on-surface': '#EDF0FF',
+        'on-surface-variant': '#A4ABBE',
+        'surface-container-low': '#0E1524',
+        'surface-container': '#121826',
+        'surface-container-high': '#1A2234',
+        'surface-container-highest': '#242D42',
+        'outline': '#404757',
+        'outline-variant': '#2A3040',
+        'primary': '#10B981',
+        'on-primary': '#002113',
+        'primary-container': '#003824',
+        'on-primary-container': '#6FFBBE',
+        'emerald': '#10B981',
+        'on-emerald': '#002113',
+        'emerald-container': '#003824',
+        'on-emerald-container': '#6FFBBE',
+        'amber': '#F59E0B',
+        'on-amber': '#2A1700',
+        'amber-container': '#472A00',
+        'on-amber-container': '#FFDDB8',
+        'orange': '#F97316',
+        'on-orange': '#341100',
+        'orange-container': '#552100',
+        'on-orange-container': '#FFDBCA',
+        'cyan': '#06B6D4',
+        'cyan-bright': '#4CD7F6',
+        'violet': '#8B5CF6',
+        'violet-bright': '#D0BCFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"JetBrains Mono"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['20px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'lock-pulse': '1600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'lock-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'lock-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .a4-paper {
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+    .a4-muted {
+      color: #475569;
+    }
+    .a4-border {
+      border-color: #e2e8f0;
+    }
+    .a4-card {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    .a4-stamp {
+      border: 2px solid #10b981;
+      color: #047857;
+      background-color: #ecfdf5;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-emerald/30 selection:text-on-surface">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-md" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Dark App Top Bar with Print / Save as PDF -->
+    <header class="flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../guided-calibration/GuidedCalibration.html" aria-label="Back to Calibration Bay" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="min-h-[48px] min-w-[48px] rounded-md bg-surface-container border border-outline-variant inline-flex items-center justify-center text-on-surface hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Calibration Report</h1>
+      </div>
+
+      <button id="btn-print" type="button" class="min-h-[48px] px-gutter-md rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm inline-flex items-center gap-gutter-xs hover:bg-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
+        <span class="material-symbols-outlined text-title-md text-emerald" aria-hidden="true">picture_as_pdf</span>
+        <span id="print-label" data-design-text-token="label-sm">Print / Save as PDF</span>
+      </button>
+    </header>
+
+    <!-- White A4 Page Preview -->
+    <main class="a4-paper rounded-md p-gutter-lg flex flex-col gap-gutter-md border border-outline-variant">
+
+      <!-- 1. Report Header -->
+      <div class="flex items-start justify-between gap-gutter-sm pb-gutter-md border-b a4-border">
+        <div class="flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-headline-lg text-emerald" aria-hidden="true">precision_manufacturing</span>
+          <div>
+            <p class="font-headline text-label-lg font-bold" data-design-text-token="label-lg">KnightAngle</p>
+            <h2 class="font-headline text-title-md font-bold" data-design-text-token="title-md">ADAS Camera Calibration Report</h2>
+            <p class="font-mono text-mono-sm a4-muted" data-design-text-token="mono-sm">RPT #KA-0943 • 2026-12-05 09:04:18</p>
+          </div>
+        </div>
+        <span class="a4-stamp px-gutter-sm py-gutter-xs rounded-sm font-mono text-mono-sm font-bold shrink-0" data-design-text-token="mono-sm">PASS</span>
+      </div>
+
+      <!-- 2. Vehicle -->
+      <section class="flex flex-col gap-gutter-xs">
+        <h3 class="font-label text-label-sm a4-muted uppercase" data-design-text-token="label-sm">Vehicle</h3>
+        <div class="a4-card rounded-sm p-gutter-sm grid grid-cols-2 gap-gutter-xs font-body text-body-sm">
+          <div><span class="a4-muted">Make / Model:</span> Tata Nexon (2024)</div>
+          <div><span class="a4-muted">Camera:</span> Front ADAS Camera</div>
+          <div><span class="a4-muted">VIN:</span> <span class="font-mono">MAT627149RKA09431</span></div>
+          <div><span class="a4-muted">Reg No:</span> <span class="font-mono">MH 12 KA 4821</span></div>
+        </div>
+      </section>
+
+      <!-- 3. Workshop -->
+      <section class="flex flex-col gap-gutter-xs">
+        <h3 class="font-label text-label-sm a4-muted uppercase" data-design-text-token="label-sm">Workshop</h3>
+        <div class="a4-card rounded-sm p-gutter-sm grid grid-cols-3 gap-gutter-xs font-body text-body-sm">
+          <div><span class="a4-muted block">Workshop</span>Apex ADAS Bay</div>
+          <div><span class="a4-muted block">Bay</span>Bay 04</div>
+          <div><span class="a4-muted block">Technician</span>R. Kulkarni</div>
+        </div>
+      </section>
+
+      <!-- 4. Equipment -->
+      <section class="flex flex-col gap-gutter-xs">
+        <h3 class="font-label text-label-sm a4-muted uppercase" data-design-text-token="label-sm">Equipment</h3>
+        <div class="a4-card rounded-sm p-gutter-sm font-body text-body-sm flex flex-col gap-gutter-xs">
+          <div><span class="a4-muted">Module ID:</span> <span class="font-mono">KA-MOD-5504</span> • Raspberry Pi 5</div>
+          <div><span class="a4-muted">Sensors:</span> IMU 1 (100 Hz), IMU 2 (100 Hz), Reference camera</div>
+          <div><span class="a4-muted">Software:</span> <span class="font-mono">KnightAngle OS v2.4.1</span></div>
+        </div>
+      </section>
+
+      <!-- 5. Procedure -->
+      <section class="flex flex-col gap-gutter-xs">
+        <h3 class="font-label text-label-sm a4-muted uppercase" data-design-text-token="label-sm">Procedure</h3>
+        <div class="a4-card rounded-sm p-gutter-sm font-body text-body-sm flex justify-between gap-gutter-xs">
+          <span>Static Front Camera</span>
+          <span class="font-mono">1.50 m • ±0.15°</span>
+        </div>
+      </section>
+
+      <!-- 6. Measurements Before Correction -->
+      <section class="flex flex-col gap-gutter-xs">
+        <h3 class="font-label text-label-sm a4-muted uppercase" data-design-text-token="label-sm">Measurements Before Correction</h3>
+        <div class="a4-card rounded-sm p-gutter-sm grid grid-cols-2 gap-gutter-xs font-mono text-mono-sm">
+          <div>IMU 1: +1.02° / -0.11°</div>
+          <div>IMU 2: +0.98° / -0.13°</div>
+          <div>Mount err: +0.04° / +0.01°</div>
+          <div>Env (A): +1.00° / -0.12°</div>
+        </div>
+      </section>
+
+      <!-- 7. Correction Applied -->
+      <section class="flex flex-col gap-gutter-xs">
+        <h3 class="font-label text-label-sm a4-muted uppercase" data-design-text-token="label-sm">Correction Applied</h3>
+        <div class="a4-card rounded-sm p-gutter-sm font-body text-body-sm">
+          Mount error compensated (+0.04°); OEM target inverse warped for Environmental error (A).
+        </div>
+      </section>
+
+      <!-- 8. OEM Calibration Result -->
+      <section class="flex flex-col gap-gutter-xs">
+        <h3 class="font-label text-label-sm a4-muted uppercase" data-design-text-token="label-sm">OEM Calibration Result</h3>
+        <div class="a4-card rounded-sm p-gutter-sm grid grid-cols-3 gap-gutter-xs font-mono text-mono-sm">
+          <div>Result: PASS</div>
+          <div>Dur: 48s</div>
+          <div>09:04:18</div>
+        </div>
+      </section>
+
+      <!-- 9. Timestamped Event Log -->
+      <section class="flex flex-col gap-gutter-xs">
+        <h3 class="font-label text-label-sm a4-muted uppercase" data-design-text-token="label-sm">Timestamped Event Log</h3>
+        <div class="a4-card rounded-sm p-gutter-sm font-mono text-mono-sm a4-muted flex flex-col gap-gutter-xs">
+          <div>09:02:11 ADAS module connected</div>
+          <div>09:03:02 Scan started</div>
+          <div>09:03:05 IMU 1 and IMU 2 tilt captured</div>
+          <div>09:03:07 Camera mount error isolated</div>
+          <div>09:03:12 Environmental error estimated</div>
+          <div>09:03:14 Warp computed</div>
+          <div>09:03:30 Calibration started</div>
+          <div>09:04:18 Calibration complete</div>
+        </div>
+      </section>
+
+      <!-- 10. Sign Off -->
+      <section class="grid grid-cols-2 gap-gutter-md pt-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="h-6 border-b a4-border"></div>
+          <span class="font-body text-body-sm a4-muted">Technician • 2026-12-05</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="h-6 border-b a4-border"></div>
+          <span class="font-body text-body-sm a4-muted">Supervisor • 2026-12-05</span>
+        </div>
+      </section>
+
+      <!-- 11. Footer: Verification QR, Page Number, Disclaimer -->
+      <footer class="pt-gutter-sm border-t a4-border flex items-center gap-gutter-sm">
+        <svg viewBox="0 0 36 36" class="w-9 h-9 shrink-0" aria-label="Verification QR code">
+          <rect x="0" y="0" width="36" height="36" fill="#ffffff" stroke="#0f172a" stroke-width="1"></rect>
+          <rect x="3" y="3" width="10" height="10" fill="#0f172a"></rect>
+          <rect x="5" y="5" width="6" height="6" fill="#ffffff"></rect>
+          <rect x="7" y="7" width="2" height="2" fill="#0f172a"></rect>
+          <rect x="23" y="3" width="10" height="10" fill="#0f172a"></rect>
+          <rect x="25" y="5" width="6" height="6" fill="#ffffff"></rect>
+          <rect x="27" y="7" width="2" height="2" fill="#0f172a"></rect>
+          <rect x="3" y="23" width="10" height="10" fill="#0f172a"></rect>
+          <rect x="5" y="25" width="6" height="6" fill="#ffffff"></rect>
+          <rect x="7" y="27" width="2" height="2" fill="#0f172a"></rect>
+          <rect x="16" y="6" width="4" height="4" fill="#0f172a"></rect>
+          <rect x="16" y="16" width="6" height="6" fill="#0f172a"></rect>
+          <rect x="24" y="20" width="8" height="4" fill="#0f172a"></rect>
+          <rect x="16" y="26" width="6" height="7" fill="#0f172a"></rect>
+          <rect x="26" y="28" width="6" height="5" fill="#0f172a"></rect>
+        </svg>
+        <div class="flex flex-col gap-gutter-xs">
+          <p class="font-body text-body-sm a4-muted leading-tight">This report records a calibration session run with the KnightAngle system. The OEM calibration routine is run by the vehicle&#39;s own system.</p>
+          <span class="font-mono text-mono-sm a4-muted">Page 1 of 1</span>
+        </div>
+      </footer>
+
+    </main>
+
+    <!-- Pinned Bottom Action: Go to home -->
+    <footer class="pt-gutter-xs pb-gutter-xs">
+      <button id="btn-go-home" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full min-h-[56px] px-gutter-xl rounded-md bg-emerald text-on-emerald font-label text-label-lg flex items-center justify-center gap-gutter-sm transition-transform duration-state-change active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+        <span data-design-text-token="label-lg">Go to home</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const btnPrint = document.getElementById('btn-print');
+      const printLabel = document.getElementById('print-label');
+      btnPrint.addEventListener('click', () => {
+        printLabel.textContent = 'PDF Ready';
+        setTimeout(() => { printLabel.textContent = 'Print / Save as PDF'; }, 2200);
+      });
+
+      document.getElementById('btn-go-home').addEventListener('click', () => {
+        try {
+          localStorage.setItem('ka_latest_session', JSON.stringify({
+            id: '#KA-0943',
+            vehicle: 'Tata Nexon (2024)',
+            time: '2026-12-05 09:04'
+          }));
+        } catch (e) {}
+        window.location.href = '../connect/Connect.html';
+      });
+    })();
+  </script>
+
+
+</body></html>

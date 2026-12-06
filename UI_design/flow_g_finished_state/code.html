@@ -1,0 +1,247 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flow G — Finished State</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0B1220',
+        'on-surface': '#EDF0FF',
+        'on-surface-variant': '#A4ABBE',
+        'surface-container-low': '#0E1524',
+        'surface-container': '#121826',
+        'surface-container-high': '#1A2234',
+        'surface-container-highest': '#242D42',
+        'outline': '#404757',
+        'outline-variant': '#2A3040',
+        'primary': '#10B981',
+        'on-primary': '#002113',
+        'primary-container': '#003824',
+        'on-primary-container': '#6FFBBE',
+        'emerald': '#10B981',
+        'on-emerald': '#002113',
+        'emerald-container': '#003824',
+        'on-emerald-container': '#6FFBBE',
+        'amber': '#F59E0B',
+        'on-amber': '#2A1700',
+        'amber-container': '#472A00',
+        'on-amber-container': '#FFDDB8',
+        'orange': '#F97316',
+        'on-orange': '#341100',
+        'orange-container': '#552100',
+        'on-orange-container': '#FFDBCA',
+        'cyan': '#06B6D4',
+        'cyan-bright': '#4CD7F6',
+        'violet': '#8B5CF6',
+        'violet-bright': '#D0BCFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"JetBrains Mono"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['20px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'lock-pulse': '1600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'lock-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'lock-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1!important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle;}</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto px-page-margin pt-gutter-md pb-gutter-lg flex flex-col gap-gutter-md" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a href="../connect/Connect.html" aria-label="Back to Home" class="min-h-[48px] min-w-[48px] rounded-md bg-surface-container border border-outline-variant inline-flex items-center justify-center text-on-surface shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="min-w-0">
+          <h1 class="font-headline text-title-md text-on-surface truncate">Tata Nexon (2024)</h1>
+          <span class="font-body text-body-sm text-on-surface-variant block">Front ADAS Camera</span>
+        </div>
+      </div>
+      <span class="min-h-[48px] px-gutter-md rounded-full bg-emerald-container border border-emerald/50 inline-flex items-center gap-gutter-xs text-on-emerald-container shrink-0">
+        <span class="h-2 w-2 rounded-full bg-emerald" aria-hidden="true"></span>
+        <span class="font-label text-label-sm whitespace-nowrap">ADAS module connected</span>
+      </span>
+    </header>
+
+    <nav aria-label="Calibration stages" class="grid grid-cols-3 gap-gutter-xs rounded-md bg-surface-container/90 border border-outline-variant p-gutter-xs">
+      <div class="min-h-[48px] px-gutter-xs rounded-sm bg-emerald-container/40 border border-emerald/40 flex flex-col items-center justify-center gap-gutter-xs text-emerald">
+        <span class="font-mono text-mono-sm">✓</span>
+        <span class="font-label text-label-sm">Scan</span>
+      </div>
+      <div class="min-h-[48px] px-gutter-xs rounded-sm bg-emerald-container/40 border border-emerald/40 flex flex-col items-center justify-center gap-gutter-xs text-emerald">
+        <span class="font-mono text-mono-sm">✓</span>
+        <span class="font-label text-label-sm">Auto correct</span>
+      </div>
+      <div class="min-h-[48px] px-gutter-xs rounded-sm bg-emerald-container/40 border border-emerald/40 flex flex-col items-center justify-center gap-gutter-xs text-emerald">
+        <span class="font-mono text-mono-sm">✓</span>
+        <span class="font-label text-label-sm">Calibrate</span>
+      </div>
+    </nav>
+
+    <section aria-label="Calibration Feed" class="rounded-lg bg-surface-container/90 border border-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+      <div role="tablist" aria-label="Simulation feeds" class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded-md bg-surface-container-low border border-outline-variant">
+        <button role="tab" aria-selected="false" class="min-h-[48px] px-gutter-xs rounded-sm text-on-surface-variant font-label text-label-sm">Traditional bay</button>
+        <button role="tab" aria-selected="false" class="min-h-[48px] px-gutter-xs rounded-sm text-on-surface-variant font-label text-label-sm">Smart target</button>
+        <button role="tab" aria-selected="true" class="min-h-[48px] px-gutter-xs rounded-sm bg-emerald-container text-on-emerald-container border border-emerald/50 font-label text-label-sm">OEM ADAS feed</button>
+      </div>
+      <div class="relative rounded-md bg-surface-container-low border border-emerald/40 overflow-hidden" style="min-height: 196px;">
+        <div class="flex items-center justify-between p-gutter-md">
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-emerald text-on-emerald font-mono text-mono-sm">CERTIFIED</span>
+          <button type="button" aria-label="Full screen landscape" class="min-h-[48px] min-w-[48px] rounded-md bg-surface-container/90 border border-outline-variant text-on-surface inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fullscreen</span>
+          </button>
+        </div>
+        <svg viewBox="0 0 340 130" class="w-full h-[130px] block" aria-hidden="true">
+          <line x1="20" y1="65" x2="320" y2="65" stroke="#2A3040" stroke-width="1" stroke-dasharray="4 4"></line>
+          <rect x="95" y="25" width="150" height="80" rx="4" fill="none" stroke="#10B981" stroke-width="2"></rect>
+          <circle cx="170" cy="65" r="14" fill="none" stroke="#10B981" stroke-width="1.5"></circle>
+        </svg>
+        <div class="px-gutter-md pb-gutter-sm flex items-center justify-center gap-gutter-xs text-on-surface-variant">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">swipe_vertical</span>
+          <span class="font-body text-body-sm">drag up or down to tilt the floor 1 degree</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-2 gap-gutter-sm">
+      <div class="rounded-md bg-surface-container/90 border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-cyan-bright">IMU 1</span>
+        <span class="font-mono text-mono-lg text-on-surface tabular-nums">+1.02°</span>
+        <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Roll -0.11°</span>
+      </div>
+      <div class="rounded-md bg-surface-container/90 border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-violet-bright">IMU 2</span>
+        <span class="font-mono text-mono-lg text-on-surface tabular-nums">+0.98°</span>
+        <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Roll -0.13°</span>
+      </div>
+      <div class="rounded-md bg-surface-container/90 border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-emerald leading-tight">Reference camera mount error</span>
+        <span class="font-mono text-mono-lg text-emerald tabular-nums">+0.04°</span>
+        <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Roll +0.01°</span>
+      </div>
+      <div class="rounded-md bg-surface-container/90 border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-amber leading-tight">Environmental error (A)</span>
+        <span class="font-mono text-mono-lg text-on-surface tabular-nums">+1.00°</span>
+        <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Roll -0.12°</span>
+      </div>
+    </section>
+
+    <section class="rounded-lg bg-surface-container-high/95 border border-outline-variant">
+      <div class="w-full min-h-[48px] px-gutter-lg flex items-center justify-between text-on-surface">
+        <span class="font-title text-title-md">Live Waveforms</span>
+        <span class="font-mono text-mono-sm text-cyan-bright">IMU1 • IMU2 • B1</span>
+      </div>
+    </section>
+
+    <!-- Final Results Card between Live Waveforms and Timestamped log -->
+    <section class="rounded-lg bg-surface-container/90 backdrop-blur-md border border-emerald/50 p-gutter-lg flex flex-col gap-gutter-md">
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-on-surface">Final results</h2>
+        <span class="px-gutter-md py-gutter-xs rounded-full bg-emerald text-on-emerald font-mono text-mono-sm">PASS</span>
+      </header>
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <div class="rounded-md bg-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant">Vehicle</span>
+          <span class="font-body text-body-sm text-on-surface">Tata Nexon (2024)</span>
+        </div>
+        <div class="rounded-md bg-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant">Environmental error (A)</span>
+          <span class="font-mono text-mono-sm text-on-surface tabular-nums">+1.00° / -0.12°</span>
+        </div>
+        <div class="rounded-md bg-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant">Camera mount error</span>
+          <span class="font-mono text-mono-sm text-emerald tabular-nums">+0.04° / +0.01°</span>
+        </div>
+        <div class="rounded-md bg-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant">Duration &amp; Time</span>
+          <span class="font-mono text-mono-sm text-on-surface tabular-nums">48s • 09:04:18</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-lg bg-surface-container/90 border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+      <h2 class="font-label text-label-sm text-on-surface-variant uppercase">Timestamped log</h2>
+      <div class="flex flex-col gap-gutter-xs font-mono text-mono-sm text-on-surface-variant tabular-nums">
+        <div>09:02:11 ADAS module connected</div>
+        <div>09:03:02 Scan started</div>
+        <div>09:03:05 IMU 1 and IMU 2 tilt captured</div>
+        <div>09:03:07 Camera mount error isolated</div>
+        <div>09:03:12 Environmental error estimated</div>
+        <div>09:03:14 Warp computed</div>
+        <div>09:03:30 Calibration started</div>
+        <div>09:04:18 Calibration complete</div>
+      </div>
+    </section>
+
+    <footer class="pt-gutter-xs pb-gutter-sm flex flex-col gap-gutter-sm">
+      <div class="px-gutter-md py-gutter-xs rounded-sm bg-surface-container border border-outline-variant">
+        <p class="font-mono text-mono-sm text-on-surface-variant">Calibration complete</p>
+      </div>
+      <a href="../result/Result.html" class="w-full min-h-[56px] px-gutter-xl rounded-md bg-emerald text-on-emerald font-label text-label-lg flex items-center justify-center">GET REPORT</a>
+    </footer>
+  </div>
+
+
+</body></html>

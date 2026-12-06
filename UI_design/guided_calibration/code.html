@@ -1,0 +1,621 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guided Calibration — KnightAngle Technician Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0B1220',
+        'on-surface': '#EDF0FF',
+        'on-surface-variant': '#A4ABBE',
+        'surface-container-low': '#0E1524',
+        'surface-container': '#121826',
+        'surface-container-high': '#1A2234',
+        'surface-container-highest': '#242D42',
+        'outline': '#404757',
+        'outline-variant': '#2A3040',
+        'primary': '#10B981',
+        'on-primary': '#002113',
+        'primary-container': '#003824',
+        'on-primary-container': '#6FFBBE',
+        'emerald': '#10B981',
+        'on-emerald': '#002113',
+        'emerald-container': '#003824',
+        'on-emerald-container': '#6FFBBE',
+        'amber': '#F59E0B',
+        'on-amber': '#2A1700',
+        'amber-container': '#472A00',
+        'on-amber-container': '#FFDDB8',
+        'orange': '#F97316',
+        'on-orange': '#341100',
+        'orange-container': '#552100',
+        'on-orange-container': '#FFDBCA',
+        'cyan': '#06B6D4',
+        'cyan-bright': '#4CD7F6',
+        'violet': '#8B5CF6',
+        'violet-bright': '#D0BCFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"JetBrains Mono"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['20px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'lock-pulse': '1600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'lock-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'lock-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    @keyframes lock-glow {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    @keyframes start-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    }
+    .animate-lock-glow {
+      animation: lock-glow 1.2s ease-out 1;
+    }
+    .animate-start-pulse {
+      animation: start-pulse 1.8s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-lock-glow,
+      .animate-start-pulse {
+        animation: none !important;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-emerald/30 selection:text-on-surface">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto px-page-margin pt-gutter-md pb-gutter-lg flex flex-col gap-gutter-md" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 1. Header: Back arrow + Vehicle name + ADAS module status chip -->
+    <header class="flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a href="../connect/Connect.html" aria-label="Back to Home" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="min-h-[48px] min-w-[48px] rounded-md bg-surface-container border border-outline-variant inline-flex items-center justify-center text-on-surface hover:bg-surface-container-high shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="min-w-0">
+          <h1 id="bay-vehicle-title" class="font-headline text-title-md text-on-surface truncate" data-design-text-token="title-md">Tata Nexon (2024)</h1>
+          <span class="font-body text-body-sm text-on-surface-variant truncate block" data-design-text-token="body-sm">Front ADAS Camera</span>
+        </div>
+      </div>
+
+      <span class="min-h-[48px] px-gutter-md rounded-full bg-emerald-container border border-emerald/50 inline-flex items-center gap-gutter-xs text-on-emerald-container shrink-0">
+        <span class="h-2 w-2 rounded-full bg-emerald shrink-0" aria-hidden="true"></span>
+        <span class="font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">ADAS module connected</span>
+      </span>
+    </header>
+
+    <!-- 2. Stage Tracker (01 Scan, 02 Auto correct, 03 Calibrate) -->
+    <nav aria-label="Calibration stages" class="grid grid-cols-3 gap-gutter-xs rounded-md bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-xs">
+      <div id="stage-1" class="min-h-[48px] px-gutter-xs rounded-sm bg-emerald-container/60 border border-emerald/40 flex flex-col items-center justify-center gap-gutter-xs text-on-emerald-container">
+        <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">01</span>
+        <span class="font-label text-label-sm text-center leading-tight" data-design-text-token="label-sm">Scan</span>
+      </div>
+      <div id="stage-2" class="min-h-[48px] px-gutter-xs rounded-sm border border-transparent flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant">
+        <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">02</span>
+        <span class="font-label text-label-sm text-center leading-tight" data-design-text-token="label-sm">Auto correct</span>
+      </div>
+      <div id="stage-3" class="min-h-[48px] px-gutter-xs rounded-sm border border-transparent flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant">
+        <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">03</span>
+        <span class="font-label text-label-sm text-center leading-tight" data-design-text-token="label-sm">Calibrate</span>
+      </div>
+    </nav>
+
+    <!-- 3. Feed Card (unchanged 3-tab structure, badges, fullscreen button, drag hint) -->
+    <section aria-label="Calibration Feed" class="rounded-lg bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="w-full">
+        <div role="tablist" aria-label="Simulation feeds" class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded-md bg-surface-container-low border border-outline-variant">
+          <button role="tab" id="tab-traditional" aria-selected="false" aria-controls="sim-viewport" tabindex="-1" class="sim-tab min-h-[48px] px-gutter-xs rounded-sm text-on-surface-variant font-label text-label-sm flex flex-col items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Traditional bay</span>
+          </button>
+          <button role="tab" id="tab-smart" aria-selected="false" aria-controls="sim-viewport" tabindex="-1" class="sim-tab min-h-[48px] px-gutter-xs rounded-sm text-on-surface-variant font-label text-label-sm flex flex-col items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Smart target</span>
+          </button>
+          <button role="tab" id="tab-oem" aria-selected="true" aria-controls="sim-viewport" tabindex="0" class="sim-tab min-h-[48px] px-gutter-xs rounded-sm bg-emerald-container text-on-emerald-container border border-emerald/50 font-label text-label-sm flex flex-col items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">OEM ADAS feed</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="sim-viewport" role="tabpanel" aria-labelledby="tab-oem" class="relative rounded-md bg-surface-container-low border border-emerald/40 overflow-hidden select-none touch-none cursor-ns-resize" style="min-height: 196px;">
+        <div class="relative z-10 flex items-center justify-between p-gutter-md">
+          <span id="sim-status-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-emerald text-on-emerald font-mono text-mono-sm" data-design-text-token="mono-sm">CERTIFIED</span>
+          <button id="btn-fullscreen" type="button" aria-label="Full screen landscape" class="min-h-[48px] min-w-[48px] rounded-md bg-surface-container/90 border border-outline-variant text-on-surface inline-flex items-center justify-center hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fullscreen</span>
+          </button>
+        </div>
+
+        <svg id="sim-svg" viewBox="0 0 340 130" class="w-full h-[130px] block" aria-hidden="true">
+          <line x1="20" y1="65" x2="320" y2="65" stroke="#2A3040" stroke-width="1" stroke-dasharray="4 4"></line>
+          <line x1="170" y1="15" x2="170" y2="115" stroke="#2A3040" stroke-width="1" stroke-dasharray="4 4"></line>
+          <g id="sim-target-group" transform="rotate(0 170 65)">
+            <rect x="95" y="25" width="150" height="80" rx="4" fill="none" stroke="#10B981" stroke-width="2"></rect>
+            <rect x="103" y="33" width="16" height="16" fill="#10B981" fill-opacity="0.85"></rect>
+            <rect x="119" y="49" width="16" height="16" fill="#10B981" fill-opacity="0.85"></rect>
+            <rect x="221" y="33" width="16" height="16" fill="#10B981" fill-opacity="0.85"></rect>
+            <rect x="205" y="49" width="16" height="16" fill="#10B981" fill-opacity="0.85"></rect>
+            <circle cx="170" cy="65" r="14" fill="none" stroke="#10B981" stroke-width="1.5"></circle>
+            <line x1="152" y1="65" x2="188" y2="65" stroke="#10B981" stroke-width="1.5"></line>
+            <line x1="170" y1="47" x2="170" y2="83" stroke="#10B981" stroke-width="1.5"></line>
+          </g>
+        </svg>
+
+        <div class="px-gutter-md pb-gutter-sm flex items-center justify-center gap-gutter-xs text-on-surface-variant">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">swipe_vertical</span>
+          <span class="font-body text-body-sm" data-design-text-token="body-sm">drag up or down to tilt the floor 1 degree</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 2x2 Grid of Telemetry Cards (Pitch + Roll, dashes until scan runs) -->
+    <section aria-label="Sensor measurements" class="grid grid-cols-2 gap-gutter-sm">
+      <div class="rounded-md bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-cyan-bright" data-design-text-token="label-sm">IMU 1</span>
+        <span id="imu1-pitch" class="font-mono text-mono-lg text-on-surface tabular-nums" data-design-text-token="mono-lg">--</span>
+        <span id="imu1-roll" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Roll --</span>
+      </div>
+      <div class="rounded-md bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-violet-bright" data-design-text-token="label-sm">IMU 2</span>
+        <span id="imu2-pitch" class="font-mono text-mono-lg text-on-surface tabular-nums" data-design-text-token="mono-lg">--</span>
+        <span id="imu2-roll" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Roll --</span>
+      </div>
+      <div class="rounded-md bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-emerald leading-tight" data-design-text-token="label-sm">Reference camera mount error</span>
+        <span id="mount-pitch" class="font-mono text-mono-lg text-emerald tabular-nums" data-design-text-token="mono-lg">--</span>
+        <span id="mount-roll" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Roll --</span>
+      </div>
+      <div class="rounded-md bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-amber leading-tight" data-design-text-token="label-sm">Environmental error (A)</span>
+        <span id="env-pitch" class="font-mono text-mono-lg text-on-surface tabular-nums" data-design-text-token="mono-lg">--</span>
+        <span id="env-roll" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Roll --</span>
+      </div>
+    </section>
+
+    <!-- Simple Progress Bar (visible during Scan / Calibrate) -->
+    <div id="progress-wrap" class="hidden rounded-md bg-surface-container border border-outline-variant p-gutter-sm">
+      <div class="w-full h-2 rounded-full bg-surface-container-low overflow-hidden">
+        <div id="progress-bar" class="h-full bg-emerald rounded-full transition-all duration-state-change" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- 5. Collapsed Live Waveforms Row -->
+    <section aria-label="Live IMU and B1 telemetry charts" class="rounded-lg bg-surface-container-high/95 backdrop-blur-md border border-outline-variant overflow-hidden">
+      <button id="sheet-toggle" type="button" aria-expanded="false" aria-controls="chart-sheet-body" class="w-full min-h-[48px] px-gutter-lg flex items-center justify-between text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md text-cyan-bright" aria-hidden="true">show_chart</span>
+          <span class="font-title text-title-md" data-design-text-token="title-md">Live Waveforms</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-mono text-mono-sm text-cyan-bright">IMU1</span>
+          <span class="font-mono text-mono-sm text-violet-bright">IMU2</span>
+          <span class="font-mono text-mono-sm text-emerald">B1</span>
+          <span id="sheet-chevron" class="material-symbols-outlined text-on-surface-variant transition-transform duration-state-change" aria-hidden="true">expand_less</span>
+        </div>
+      </button>
+
+      <div id="chart-sheet-body" class="hidden px-gutter-lg pb-gutter-lg pt-gutter-xs border-t border-outline-variant">
+        <canvas id="telemetry-chart" width="326" height="120" class="w-full h-[120px] rounded-sm bg-surface-container-low"></canvas>
+      </div>
+    </section>
+
+    <!-- 6. Final Results Card (appears ONLY after calibration) -->
+    <section id="final-results-card" class="hidden rounded-lg bg-surface-container/90 backdrop-blur-md border border-emerald/50 p-gutter-lg flex flex-col gap-gutter-md">
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Final results</h2>
+        <span class="px-gutter-md py-gutter-xs rounded-full bg-emerald text-on-emerald font-mono text-mono-sm" data-design-text-token="mono-sm">PASS</span>
+      </header>
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <div class="rounded-md bg-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Vehicle</span>
+          <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Tata Nexon (2024)</span>
+        </div>
+        <div class="rounded-md bg-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Environmental error (A)</span>
+          <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">+1.00° / -0.12°</span>
+        </div>
+        <div class="rounded-md bg-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Camera mount error</span>
+          <span class="font-mono text-mono-sm text-emerald tabular-nums" data-design-text-token="mono-sm">+0.04° / +0.01°</span>
+        </div>
+        <div class="rounded-md bg-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Duration &amp; Time</span>
+          <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">48s • 09:04:18</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Timestamped Log (ALWAYS LAST section) -->
+    <section aria-label="Timestamped log" class="rounded-lg bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+      <h2 class="font-label text-label-sm text-on-surface-variant uppercase pb-gutter-xs" data-design-text-token="label-sm">Timestamped log</h2>
+      <div id="timestamped-log" class="flex flex-col gap-gutter-xs font-mono text-mono-sm text-on-surface-variant tabular-nums">
+        <div data-design-text-token="mono-sm">09:02:11 ADAS module connected</div>
+      </div>
+    </section>
+
+    <!-- 8. Pinned Bottom: Concise Log Strip + Primary Button -->
+    <footer class="pt-gutter-xs pb-gutter-sm flex flex-col gap-gutter-sm">
+      <div class="px-gutter-md py-gutter-xs rounded-sm bg-surface-container border border-outline-variant">
+        <p id="concise-strip" class="font-mono text-mono-sm text-on-surface-variant truncate" data-design-text-token="mono-sm">Ready to scan</p>
+      </div>
+      <button id="btn-primary" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full min-h-[56px] px-gutter-xl rounded-md bg-emerald text-on-emerald font-label text-label-lg flex items-center justify-center gap-gutter-sm animate-start-pulse transition-transform duration-state-change active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
+        <span id="primary-btn-text" data-design-text-token="label-lg">START SCAN</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- Popup B: Before You Scan -->
+  <div id="modal-before-scan" class="hidden fixed inset-0 z-50 bg-surface/85 backdrop-blur-md flex items-center justify-center p-gutter-lg">
+    <div role="dialog" aria-modal="true" aria-labelledby="before-scan-title" class="w-full max-w-[358px] rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+      <h2 id="before-scan-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Before you scan</h2>
+      <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Make sure the ADAS module is placed correctly and the reference camera in the ADAS module&#39;s view is clear to the display board.</p>
+      <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
+        <button id="btn-confirm-scan" type="button" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-emerald text-on-emerald font-label text-label-lg">Yes, start scan</button>
+        <button id="btn-cancel-scan" type="button" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-lg">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popup F: Calibration Complete -->
+  <div id="modal-complete" class="hidden fixed inset-0 z-50 bg-surface/85 backdrop-blur-md flex items-center justify-center p-gutter-lg">
+    <div role="dialog" aria-modal="true" aria-labelledby="complete-title" class="w-full max-w-[358px] rounded-lg bg-surface-container border border-emerald/50 p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+      <div class="w-14 h-14 rounded-full bg-emerald-container border border-emerald flex items-center justify-center">
+        <span class="material-symbols-outlined text-headline-lg text-emerald" aria-hidden="true">check_circle</span>
+      </div>
+      <h2 id="complete-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Calibration complete</h2>
+      <button id="btn-view-results" type="button" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-emerald text-on-emerald font-label text-label-lg">View results</button>
+    </div>
+  </div>
+
+  <!-- Full-Screen Landscape Modal Overlay -->
+  <div id="landscape-modal" class="hidden fixed inset-0 z-50 bg-surface/95 backdrop-blur-md flex flex-col items-center justify-center p-gutter-lg">
+    <div class="w-full max-w-[360px] rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <span class="font-headline text-headline-md text-on-surface">Landscape ADAS Feed</span>
+        <button id="btn-close-landscape" type="button" aria-label="Close landscape view" class="min-h-[48px] min-w-[48px] rounded-md bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="rounded-md bg-surface-container-low border border-emerald/40 p-gutter-md flex items-center justify-center">
+        <p class="font-mono text-mono-sm text-emerald">OEM ADAS FEED — 16:9 BAY PROJECTION ACTIVE</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let floorTilt = 1.00;
+      let activeTab = 'oem';
+      let flowState = 'A'; // A | B | C | D_RUN | D_READY | E | F | G
+
+      const btnPrimary = document.getElementById('btn-primary');
+      const primaryText = document.getElementById('primary-btn-text');
+      const conciseStrip = document.getElementById('concise-strip');
+      const progressWrap = document.getElementById('progress-wrap');
+      const progressBar = document.getElementById('progress-bar');
+      const logBox = document.getElementById('timestamped-log');
+
+      const stage1 = document.getElementById('stage-1');
+      const stage2 = document.getElementById('stage-2');
+      const stage3 = document.getElementById('stage-3');
+
+      function addLog(time, msg) {
+        const div = document.createElement('div');
+        div.textContent = time + ' ' + msg;
+        logBox.appendChild(div);
+      }
+
+      function setStageUI(el, state) {
+        const num = el.querySelector('span:first-child');
+        if (state === 'done') {
+          el.className = 'min-h-[48px] px-gutter-xs rounded-sm bg-emerald-container/40 border border-emerald/40 flex flex-col items-center justify-center gap-gutter-xs text-emerald';
+          num.textContent = '✓';
+        } else if (state === 'active') {
+          el.className = 'min-h-[48px] px-gutter-xs rounded-sm bg-emerald-container/60 border border-emerald/50 flex flex-col items-center justify-center gap-gutter-xs text-on-emerald-container animate-pulse';
+        } else {
+          el.className = 'min-h-[48px] px-gutter-xs rounded-sm border border-transparent flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant';
+        }
+      }
+
+      function setButton(label, enabled) {
+        primaryText.textContent = label;
+        btnPrimary.disabled = !enabled;
+        if (enabled) {
+          btnPrimary.className = 'w-full min-h-[56px] px-gutter-xl rounded-md bg-emerald text-on-emerald font-label text-label-lg flex items-center justify-center gap-gutter-sm animate-start-pulse transition-transform duration-state-change active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald';
+        } else {
+          btnPrimary.className = 'w-full min-h-[56px] px-gutter-xl rounded-md bg-surface-container-high text-on-surface-variant border border-outline-variant font-label text-label-lg flex items-center justify-center gap-gutter-sm cursor-not-allowed';
+        }
+      }
+
+      // Tabs + Swipe + Drag
+      const tabTraditional = document.getElementById('tab-traditional');
+      const tabSmart = document.getElementById('tab-smart');
+      const tabOem = document.getElementById('tab-oem');
+      const simViewport = document.getElementById('sim-viewport');
+      const simBadge = document.getElementById('sim-status-badge');
+      const simTargetGroup = document.getElementById('sim-target-group');
+
+      function selectTab(tab) {
+        activeTab = tab;
+        [{ id: 'traditional', el: tabTraditional }, { id: 'smart', el: tabSmart }, { id: 'oem', el: tabOem }].forEach(t => {
+          const active = t.id === tab;
+          t.el.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.el.setAttribute('tabindex', active ? '0' : '-1');
+          t.el.className = 'sim-tab min-h-[48px] px-gutter-xs rounded-sm font-label text-label-sm flex flex-col items-center justify-center gap-gutter-xs transition-colors duration-state-change ' +
+            (active
+              ? (tab === 'traditional' ? 'bg-orange-container text-on-orange-container border border-orange/50'
+                : tab === 'smart' ? 'bg-amber-container text-on-amber-container border border-amber/50'
+                : 'bg-emerald-container text-on-emerald-container border border-emerald/50')
+              : 'text-on-surface-variant');
+        });
+        let strokeColor = '#10B981';
+        if (tab === 'traditional') {
+          simViewport.className = 'relative rounded-md bg-surface-container-low border border-orange/50 overflow-hidden select-none touch-none cursor-ns-resize';
+          simBadge.textContent = 'REJECTED';
+          simBadge.className = 'px-gutter-sm py-gutter-xs rounded-full bg-orange text-on-orange font-mono text-mono-sm';
+          strokeColor = '#F97316';
+        } else if (tab === 'smart') {
+          simViewport.className = 'relative rounded-md bg-surface-container-low border border-amber/50 overflow-hidden select-none touch-none cursor-ns-resize';
+          simBadge.textContent = 'COMPENSATING';
+          simBadge.className = 'px-gutter-sm py-gutter-xs rounded-full bg-amber text-on-amber font-mono text-mono-sm';
+          strokeColor = '#F59E0B';
+        } else {
+          simViewport.className = 'relative rounded-md bg-surface-container-low border border-emerald/40 overflow-hidden select-none touch-none cursor-ns-resize';
+          simBadge.textContent = 'CERTIFIED';
+          simBadge.className = 'px-gutter-sm py-gutter-xs rounded-full bg-emerald text-on-emerald font-mono text-mono-sm';
+          strokeColor = '#10B981';
+        }
+        simTargetGroup.querySelectorAll('rect, circle, line').forEach(el => {
+          if (el.getAttribute('stroke')) el.setAttribute('stroke', strokeColor);
+          if (el.getAttribute('fill') && el.getAttribute('fill') !== 'none') el.setAttribute('fill', strokeColor);
+        });
+      }
+
+      tabTraditional.addEventListener('click', () => selectTab('traditional'));
+      tabSmart.addEventListener('click', () => selectTab('smart'));
+      tabOem.addEventListener('click', () => selectTab('oem'));
+
+      let dragging = false, startY = 0, startX = 0, startTilt = floorTilt;
+      simViewport.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('#btn-fullscreen')) return;
+        dragging = true; startY = e.clientY; startX = e.clientX; startTilt = floorTilt;
+        simViewport.setPointerCapture(e.pointerId);
+      });
+      simViewport.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        floorTilt = Math.max(-2.0, Math.min(2.0, startTilt + (startY - e.clientY) / 45));
+        simTargetGroup.setAttribute('transform', `rotate(${(floorTilt * 4).toFixed(2)} 170 65)`);
+      });
+      simViewport.addEventListener('pointerup', (e) => {
+        if (!dragging) return;
+        dragging = false;
+        const dx = e.clientX - startX, dy = e.clientY - startY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+          const order = ['traditional', 'smart', 'oem'];
+          const idx = order.indexOf(activeTab);
+          selectTab(order[dx < 0 ? Math.min(2, idx + 1) : Math.max(0, idx - 1)]);
+        }
+      });
+
+      // Flow A -> B -> C -> D -> E -> F -> G
+      const modalBefore = document.getElementById('modal-before-scan');
+      const modalComplete = document.getElementById('modal-complete');
+
+      btnPrimary.addEventListener('click', () => {
+        if (flowState === 'A') {
+          modalBefore.classList.remove('hidden');
+        } else if (flowState === 'D_READY') {
+          runCalibration();
+        } else if (flowState === 'G') {
+          window.location.href = '../result/Result.html';
+        }
+      });
+
+      document.getElementById('btn-cancel-scan').addEventListener('click', () => modalBefore.classList.add('hidden'));
+      document.getElementById('btn-confirm-scan').addEventListener('click', () => {
+        modalBefore.classList.add('hidden');
+        runScan();
+      });
+
+      function runScan() {
+        flowState = 'C';
+        setButton('SCANNING', false);
+        progressWrap.classList.remove('hidden');
+        progressBar.style.width = '25%';
+        addLog('09:03:02', 'Scan started');
+
+        setTimeout(() => {
+          document.getElementById('imu1-pitch').textContent = '+1.02°';
+          document.getElementById('imu1-roll').textContent = 'Roll -0.11°';
+          document.getElementById('imu2-pitch').textContent = '+0.98°';
+          document.getElementById('imu2-roll').textContent = 'Roll -0.13°';
+          progressBar.style.width = '55%';
+          addLog('09:03:05', 'IMU 1 and IMU 2 tilt captured');
+        }, 600);
+
+        setTimeout(() => {
+          document.getElementById('mount-pitch').textContent = '+0.04°';
+          document.getElementById('mount-roll').textContent = 'Roll +0.01°';
+          progressBar.style.width = '80%';
+          addLog('09:03:07', 'Camera mount error isolated');
+        }, 1200);
+
+        setTimeout(() => {
+          document.getElementById('env-pitch').textContent = '+1.00°';
+          document.getElementById('env-roll').textContent = 'Roll -0.12°';
+          progressBar.style.width = '100%';
+          conciseStrip.textContent = 'Scan completed';
+          addLog('09:03:12', 'Environmental error estimated');
+          setStageUI(stage1, 'done');
+          runAutoCorrect();
+        }, 1800);
+      }
+
+      function runAutoCorrect() {
+        flowState = 'D_RUN';
+        setStageUI(stage2, 'active');
+        selectTab('smart');
+        setButton('AUTO CORRECTING', false);
+        setTimeout(() => {
+          progressWrap.classList.add('hidden');
+          addLog('09:03:14', 'Warp computed');
+          setStageUI(stage2, 'done');
+          flowState = 'D_READY';
+          conciseStrip.textContent = 'Start calibration to capture OEM reference';
+          setButton('START CALIBRATION', true);
+        }, 1200);
+      }
+
+      function runCalibration() {
+        flowState = 'E';
+        setStageUI(stage3, 'active');
+        selectTab('oem');
+        progressWrap.classList.remove('hidden');
+        progressBar.style.width = '10%';
+        addLog('09:03:30', 'Calibration started');
+        let pct = 10;
+        const iv = setInterval(() => {
+          pct += 18;
+          if (pct >= 100) {
+            pct = 100;
+            clearInterval(iv);
+            progressBar.style.width = '100%';
+            setButton('CALIBRATING 100%', false);
+            addLog('09:04:18', 'Calibration complete');
+            modalComplete.classList.remove('hidden');
+          } else {
+            progressBar.style.width = pct + '%';
+            setButton('CALIBRATING ' + pct + '%', false);
+          }
+        }, 350);
+      }
+
+      document.getElementById('btn-view-results').addEventListener('click', () => {
+        modalComplete.classList.add('hidden');
+        progressWrap.classList.add('hidden');
+        setStageUI(stage3, 'done');
+        flowState = 'G';
+        document.getElementById('final-results-card').classList.remove('hidden');
+        conciseStrip.textContent = 'Calibration complete';
+        setButton('GET REPORT', true);
+      });
+
+      // Bottom Sheet Toggle & Live Line Chart
+      const sheetToggle = document.getElementById('sheet-toggle');
+      const sheetBody = document.getElementById('chart-sheet-body');
+      const sheetChevron = document.getElementById('sheet-chevron');
+      sheetToggle.addEventListener('click', () => {
+        const expanded = sheetToggle.getAttribute('aria-expanded') === 'true';
+        sheetToggle.setAttribute('aria-expanded', !expanded ? 'true' : 'false');
+        sheetBody.classList.toggle('hidden', expanded);
+        sheetChevron.style.transform = expanded ? 'rotate(0deg)' : 'rotate(180deg)';
+      });
+
+      const canvas = document.getElementById('telemetry-chart');
+      const ctx = canvas.getContext('2d');
+      const buf1 = Array.from({ length: 48 }, (_, i) => 1.0 + Math.sin(i * 0.25) * 0.08);
+      const buf2 = Array.from({ length: 48 }, (_, i) => 0.98 + Math.cos(i * 0.25) * 0.08);
+      const bufB1 = Array.from({ length: 48 }, () => 0.04);
+      let tick = 0;
+      function drawChart() {
+        tick += 0.2;
+        buf1.shift(); buf2.shift(); bufB1.shift();
+        buf1.push(floorTilt + Math.sin(tick) * 0.05);
+        buf2.push(floorTilt - 0.04 + Math.cos(tick) * 0.05);
+        bufB1.push(0.04 + (Math.random() - 0.5) * 0.01);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#2A3040'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, 60); ctx.lineTo(canvas.width, 60); ctx.stroke();
+        function plot(arr, color) {
+          ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+          arr.forEach((v, i) => {
+            const x = (i / (arr.length - 1)) * canvas.width, y = 60 - v * 22;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        }
+        plot(buf1, '#06B6D4'); plot(buf2, '#8B5CF6'); plot(bufB1, '#10B981');
+      }
+      drawChart();
+      if (!reducedMotion) setInterval(drawChart, 180);
+
+      const landscapeModal = document.getElementById('landscape-modal');
+      document.getElementById('btn-fullscreen').addEventListener('click', () => landscapeModal.classList.remove('hidden'));
+      document.getElementById('btn-close-landscape').addEventListener('click', () => landscapeModal.classList.add('hidden'));
+    })();
+  </script>
+
+
+</body></html>

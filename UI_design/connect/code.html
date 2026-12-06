@@ -1,0 +1,400 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connect — KnightAngle Technician Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0B1220',
+        'on-surface': '#EDF0FF',
+        'on-surface-variant': '#A4ABBE',
+        'surface-container-low': '#0E1524',
+        'surface-container': '#121826',
+        'surface-container-high': '#1A2234',
+        'surface-container-highest': '#242D42',
+        'outline': '#404757',
+        'outline-variant': '#2A3040',
+        'primary': '#10B981',
+        'on-primary': '#002113',
+        'primary-container': '#003824',
+        'on-primary-container': '#6FFBBE',
+        'emerald': '#10B981',
+        'on-emerald': '#002113',
+        'emerald-container': '#003824',
+        'on-emerald-container': '#6FFBBE',
+        'amber': '#F59E0B',
+        'on-amber': '#2A1700',
+        'amber-container': '#472A00',
+        'on-amber-container': '#FFDDB8',
+        'orange': '#F97316',
+        'on-orange': '#341100',
+        'orange-container': '#552100',
+        'on-orange-container': '#FFDBCA',
+        'cyan': '#06B6D4',
+        'cyan-bright': '#4CD7F6',
+        'violet': '#8B5CF6',
+        'violet-bright': '#D0BCFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"JetBrains Mono"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['20px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'lock-pulse': '1600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'lock-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'lock-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    @keyframes dot-blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+    .animate-dot-blink {
+      animation: dot-blink 1.4s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-dot-blink {
+        animation: none !important;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-emerald/30 selection:text-on-surface">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto px-page-margin pt-gutter-lg pb-gutter-xl flex flex-col justify-between gap-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 1. Top Header -->
+    <header class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-11 h-11 rounded-md bg-surface-container border border-outline-variant flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-headline-md text-emerald" aria-hidden="true">precision_manufacturing</span>
+        </div>
+        <div>
+          <h1 class="font-headline text-headline-md text-on-surface tracking-tight" data-design-text-token="headline-md">KnightAngle</h1>
+        </div>
+      </div>
+      <button id="module-status-chip" type="button" aria-pressed="true" class="min-h-[48px] px-gutter-md rounded-full bg-emerald-container border border-emerald/50 inline-flex items-center gap-gutter-xs text-on-emerald-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
+        <span id="module-dot" class="h-2.5 w-2.5 rounded-full bg-emerald shrink-0" aria-hidden="true"></span>
+        <span id="module-status-text" class="font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">ADAS module connected</span>
+      </button>
+    </header>
+
+    <!-- Main Setup Stack -->
+    <main class="flex flex-col gap-gutter-lg flex-1">
+
+      <!-- 3. Raspberry Pi 5 Connected Card -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-md">
+            <span class="relative flex h-3 w-3 shrink-0" aria-hidden="true">
+              <span class="animate-dot-blink inline-flex h-3 w-3 rounded-full bg-emerald"></span>
+            </span>
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Raspberry Pi 5 connected</h2>
+          </div>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-mono text-mono-sm" data-design-text-token="mono-sm">100 Hz</span>
+        </header>
+
+        <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+          <button type="button" id="sensor-imu1" data-sensor="imu1" class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-sm flex flex-col items-start gap-gutter-xs text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">IMU 1</span>
+            <span id="sensor-imu1-state" class="font-mono text-mono-sm text-cyan-bright tabular-nums" data-design-text-token="mono-sm">READY</span>
+          </button>
+          <button type="button" id="sensor-cam" data-sensor="cam" class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-sm flex flex-col items-start gap-gutter-xs text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
+            <span class="font-label text-label-sm text-on-surface-variant leading-tight" data-design-text-token="label-sm">Reference camera</span>
+            <span id="sensor-cam-state" class="font-mono text-mono-sm text-emerald tabular-nums" data-design-text-token="mono-sm">LINKED</span>
+          </button>
+          <button type="button" id="sensor-imu2" data-sensor="imu2" class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-sm flex flex-col items-start gap-gutter-xs text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">IMU 2</span>
+            <span id="sensor-imu2-state" class="font-mono text-mono-sm text-violet-bright tabular-nums" data-design-text-token="mono-sm">READY</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 4 & 5. Vehicle Profile Dropdown Card -->
+      <section aria-labelledby="vehicle-heading" class="rounded-lg bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <label for="vehicle-select" id="vehicle-heading" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Vehicle Profile</label>
+          <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">OEM SPEC</span>
+        </div>
+
+        <div class="relative">
+          <select id="vehicle-select" class="w-full min-h-[48px] pl-gutter-md pr-gutter-xl rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-body text-body-sm appearance-none focus:outline-none focus:ring-2 focus:ring-emerald focus:border-emerald">
+            <option value="nexon">Tata Nexon (2024) — Front ADAS Camera</option>
+            <option value="harrier">Tata Harrier (2023) — Front ADAS Camera</option>
+            <option value="xuv700">Mahindra XUV700 (2023) — Front ADAS Camera</option>
+            <option value="creta">Hyundai Creta (2024) — Front ADAS Camera</option>
+            <option value="hector">MG Hector (2023) — Front ADAS Camera</option>
+          </select>
+          <span class="material-symbols-outlined text-on-surface-variant pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" aria-hidden="true">expand_more</span>
+        </div>
+
+        <div id="vehicle-specs" class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+          <div class="rounded-md bg-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Target Distance</span>
+            <span id="spec-dist" class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">1.50 m</span>
+          </div>
+          <div class="rounded-md bg-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pitch Tolerance</span>
+            <span id="spec-tol" class="font-mono text-mono-md text-emerald tabular-nums" data-design-text-token="mono-md">±0.15°</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Previous Calibrations -->
+      <section aria-labelledby="history-heading" class="rounded-lg bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 id="history-heading" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Previous calibrations</h2>
+          <a href="../result/Result.html" class="font-label text-label-sm text-emerald hover:underline min-h-[48px] inline-flex items-center" data-design-text-token="label-sm">View all</a>
+        </div>
+
+        <div id="history-list" class="flex flex-col gap-gutter-xs">
+          <a href="../result/Result.html" class="min-h-[48px] px-gutter-md py-gutter-sm rounded-md bg-surface-container-low border border-outline-variant flex items-center justify-between gap-gutter-sm hover:bg-surface-container-high">
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">#KA-0942</span>
+                <span class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">Tata Nexon (2024)</span>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">2026-12-05 09:04</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-mono text-mono-sm" data-design-text-token="mono-sm">PASS</span>
+              <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </div>
+          </a>
+
+          <a href="../result/Result.html" class="min-h-[48px] px-gutter-md py-gutter-sm rounded-md bg-surface-container-low border border-outline-variant flex items-center justify-between gap-gutter-sm hover:bg-surface-container-high">
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">#KA-0941</span>
+                <span class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">Mahindra XUV700 (2023)</span>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">2026-12-04 17:22</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-mono text-mono-sm" data-design-text-token="mono-sm">PASS</span>
+              <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </div>
+          </a>
+
+          <a href="../result/Result.html" class="min-h-[48px] px-gutter-md py-gutter-sm rounded-md bg-surface-container-low border border-outline-variant flex items-center justify-between gap-gutter-sm hover:bg-surface-container-high">
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">#KA-0940</span>
+                <span class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">Hyundai Creta (2024)</span>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">2026-12-04 14:10</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-mono text-mono-sm" data-design-text-token="mono-sm">PASS</span>
+              <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </div>
+          </a>
+
+          <a href="../result/Result.html" class="min-h-[48px] px-gutter-md py-gutter-sm rounded-md bg-surface-container-low border border-outline-variant flex items-center justify-between gap-gutter-sm hover:bg-surface-container-high">
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">#KA-0939</span>
+                <span class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">MG Hector (2023)</span>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">2026-12-03 11:45</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-mono text-mono-sm" data-design-text-token="mono-sm">PASS</span>
+              <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 7. Pinned Bottom CTA -->
+    <footer class="pt-gutter-xs pb-gutter-xs flex flex-col gap-gutter-xs">
+      <p id="cta-helper" class="hidden text-center font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Connect the ADAS module to continue</p>
+      <button id="btn-open-bay" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full min-h-[56px] px-gutter-xl rounded-md bg-emerald text-on-emerald font-label text-label-lg flex items-center justify-center gap-gutter-sm transition-transform duration-state-change active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
+        <span data-design-text-token="label-lg">Open Calibration Bay</span>
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_forward</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      let moduleConnected = true;
+      const sensors = { imu1: true, cam: true, imu2: true };
+
+      const moduleChip = document.getElementById('module-status-chip');
+      const moduleDot = document.getElementById('module-dot');
+      const moduleText = document.getElementById('module-status-text');
+      const btnOpenBay = document.getElementById('btn-open-bay');
+      const ctaHelper = document.getElementById('cta-helper');
+
+      const vehicleSelect = document.getElementById('vehicle-select');
+      const specDist = document.getElementById('spec-dist');
+      const specTol = document.getElementById('spec-tol');
+
+      const specs = {
+        nexon: { name: 'Tata Nexon (2024)', dist: '1.50 m', tol: '±0.15°' },
+        harrier: { name: 'Tata Harrier (2023)', dist: '1.65 m', tol: '±0.15°' },
+        xuv700: { name: 'Mahindra XUV700 (2023)', dist: '1.80 m', tol: '±0.10°' },
+        creta: { name: 'Hyundai Creta (2024)', dist: '1.60 m', tol: '±0.12°' },
+        hector: { name: 'MG Hector (2023)', dist: '1.75 m', tol: '±0.15°' }
+      };
+
+      function syncAvailability() {
+        const allHealthy = moduleConnected && sensors.imu1 && sensors.cam && sensors.imu2;
+        btnOpenBay.disabled = !allHealthy;
+        if (allHealthy) {
+          ctaHelper.classList.add('hidden');
+          btnOpenBay.className = 'w-full min-h-[56px] px-gutter-xl rounded-md bg-emerald text-on-emerald font-label text-label-lg flex items-center justify-center gap-gutter-sm transition-transform duration-state-change active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald';
+        } else {
+          ctaHelper.classList.remove('hidden');
+          btnOpenBay.className = 'w-full min-h-[56px] px-gutter-xl rounded-md bg-surface-container-high text-on-surface-variant border border-outline-variant font-label text-label-lg flex items-center justify-center gap-gutter-sm opacity-60 cursor-not-allowed';
+        }
+      }
+
+      moduleChip.addEventListener('click', () => {
+        moduleConnected = !moduleConnected;
+        if (moduleConnected) {
+          moduleChip.className = 'min-h-[48px] px-gutter-md rounded-full bg-emerald-container border border-emerald/50 inline-flex items-center gap-gutter-xs text-on-emerald-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald';
+          moduleDot.className = 'h-2.5 w-2.5 rounded-full bg-emerald shrink-0';
+          moduleText.textContent = 'ADAS module connected';
+        } else {
+          moduleChip.className = 'min-h-[48px] px-gutter-md rounded-full bg-surface-container-high border border-outline-variant inline-flex items-center gap-gutter-xs text-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald';
+          moduleDot.className = 'h-2.5 w-2.5 rounded-full bg-on-surface-variant shrink-0';
+          moduleText.textContent = 'ADAS module not connected';
+        }
+        syncAvailability();
+      });
+
+      function bindSensor(btnId, stateId, key, okLabel, okClass, failLabel) {
+        const btn = document.getElementById(btnId);
+        const st = document.getElementById(stateId);
+        btn.addEventListener('click', () => {
+          sensors[key] = !sensors[key];
+          if (sensors[key]) {
+            btn.className = 'rounded-md bg-surface-container-low border border-outline-variant p-gutter-sm flex flex-col items-start gap-gutter-xs text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald';
+            st.className = 'font-mono text-mono-sm tabular-nums ' + okClass;
+            st.textContent = okLabel;
+          } else {
+            btn.className = 'rounded-md bg-orange-container/40 border border-orange/60 p-gutter-sm flex flex-col items-start gap-gutter-xs text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald';
+            st.className = 'font-mono text-mono-sm text-orange leading-tight';
+            st.textContent = failLabel;
+          }
+          syncAvailability();
+        });
+      }
+
+      bindSensor('sensor-imu1', 'sensor-imu1-state', 'imu1', 'READY', 'text-cyan-bright', 'IMU 1 disengaged');
+      bindSensor('sensor-cam', 'sensor-cam-state', 'cam', 'LINKED', 'text-emerald', 'Camera disengaged');
+      bindSensor('sensor-imu2', 'sensor-imu2-state', 'imu2', 'READY', 'text-violet-bright', 'IMU 2 disengaged');
+
+      vehicleSelect.addEventListener('change', (e) => {
+        const s = specs[e.target.value] || specs.nexon;
+        specDist.textContent = s.dist;
+        specTol.textContent = s.tol;
+        try { localStorage.setItem('ka_vehicle', e.target.value); } catch (err) {}
+      });
+
+      btnOpenBay.addEventListener('click', () => {
+        if (!btnOpenBay.disabled) {
+          window.location.href = '../guided-calibration/GuidedCalibration.html';
+        }
+      });
+
+      // Prepend newly completed session if saved from Report screen
+      try {
+        const latest = JSON.parse(localStorage.getItem('ka_latest_session') || 'null');
+        if (latest && latest.id) {
+          const list = document.getElementById('history-list');
+          const row = document.createElement('a');
+          row.href = '../result/Result.html';
+          row.className = 'min-h-[48px] px-gutter-md py-gutter-sm rounded-md bg-emerald-container/30 border border-emerald/40 flex items-center justify-between gap-gutter-sm hover:bg-surface-container-high';
+          row.innerHTML = `
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-mono text-mono-sm text-on-surface">${latest.id}</span>
+                <span class="font-body text-body-sm text-on-surface-variant truncate">${latest.vehicle}</span>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">${latest.time}</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-mono text-mono-sm">PASS</span>
+              <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </div>`;
+          list.prepend(row);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+
+
+</body></html>

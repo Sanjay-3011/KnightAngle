@@ -1,0 +1,16 @@
+services:
+  knightangle-dashboard:
+    build:
+      context: ../..
+      dockerfile: dashboard/deploy/Dockerfile
+    container_name: knightangle-dashboard
+    ports:
+      - "8000:8000"
+    environment:
+      KNIGHTANGLE_HOST: "0.0.0.0"
+      KNIGHTANGLE_PORT: "8000"
+      KNIGHTANGLE_DB_PATH: "/app/dashboard/data/knightangle.db"
+      KNIGHTANGLE_MODULE_TOKEN: "${KNIGHTANGLE_MODULE_TOKEN:-}"
+    volumes:
+      - ../data:/app/dashboard/data
+    restart: unless-stopped
