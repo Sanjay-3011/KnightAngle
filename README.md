@@ -184,7 +184,7 @@ python3 -m dashboard.backend.server
 # Terminal 2: Start Simulation (with CoppeliaSim, or add --synthetic without CoppeliaSim)
 python3 main.py
 ```
-- Open `http://localhost:8000` (or `https://knight-angle.vercel.app/` when running the backend locally on the same machine).
+- Open `http://localhost:8000` (when running the backend locally on the same machine).
 - The dashboard stays in `Not connected` until `main.py` starts, then streams the three optical feeds (`Traditional bay`, `Smart target`, `OEM ADAS feed`), live Dual-IMU telemetry/waveforms, guided 3-stage calibration (`Scan` → `Auto correct` → `Calibrate`), and printable PDF calibration reports persisted in SQLite (`dashboard/data/knightangle.db`).
 
 ### 6.5 Automated Verification Suite
