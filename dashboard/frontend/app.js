@@ -27,7 +27,6 @@
       manufacturer: "Tata Motors",
       model: "Nexon",
       year: 2024,
-      variant: "Fearless+ S (ADAS Pack)",
       camera_type: "Front Monocular (Mando)",
       camera_position: "Upper Center Windshield",
       procedure: "STATIC-KA-NX24",
@@ -49,7 +48,6 @@
       manufacturer: "Tata Motors",
       model: "Safari",
       year: 2024,
-      variant: "Accomplished+ Dark",
       camera_type: "Front Monocular (Bosch MPC3)",
       camera_position: "Upper Center Windshield",
       procedure: "STATIC-KA-SF24",
@@ -71,7 +69,6 @@
       manufacturer: "Mahindra",
       model: "XUV700",
       year: 2024,
-      variant: "AX7 Luxury Pack",
       camera_type: "Front Smart Camera (Mobileye)",
       camera_position: "Upper Center Windshield",
       procedure: "STATIC-KA-XUV7",
@@ -93,7 +90,6 @@
       manufacturer: "Hyundai",
       model: "Creta",
       year: 2024,
-      variant: "SX(O) SmartSense",
       camera_type: "Front View Camera (Hyundai Mobis)",
       camera_position: "Upper Center Windshield",
       procedure: "STATIC-KA-CR24",
@@ -202,7 +198,6 @@
       manufacturer: veh.manufacturer,
       model: veh.model,
       year: veh.year,
-      variant: veh.variant,
       vin: veh.vin || "",
       camera_type: veh.camera_type,
       camera_position: veh.camera_position,
@@ -259,7 +254,6 @@
       ["year", r.year],
       ["manufacturer", r.manufacturer],
       ["model", r.model],
-      ["variant", r.variant || ""],
       ["vin", r.vin || ""],
       ["camera_type", r.camera_type || ""],
       ["software_version", r.software_version || ""],
@@ -348,7 +342,7 @@
     addSectionBar("Vehicle Information");
     addFieldLine("Year:", String(r.year || "-"));
     addFieldLine("Make:", r.manufacturer);
-    addFieldLine("Model:", `${r.model || ""}${r.variant ? ` (${r.variant})` : ""}`);
+    addFieldLine("Model:", r.model || "-");
     addFieldLine("VIN:", r.vin);
     addFieldLine("ADAS Camera:", r.camera_type);
     addFieldLine("Vehicle Software Version:", r.software_version || "V49.25");
@@ -525,7 +519,7 @@
     const filtered = VEHICLES.filter((v) => {
       if (makeFilter && v.manufacturer !== makeFilter) return false;
       if (!q) return true;
-      const hay = `${v.manufacturer} ${v.model} ${v.year} ${v.variant} ${v.camera_type} ${v.procedure} ${v.id}`.toLowerCase();
+      const hay = `${v.manufacturer} ${v.model} ${v.year} ${v.camera_type} ${v.procedure} ${v.id}`.toLowerCase();
       return hay.includes(q);
     });
 
@@ -546,7 +540,6 @@
           <tr class="vehicle-row ${selected ? "is-selected" : ""}" data-vehicle-id="${escapeHtml(v.id)}" tabindex="0" role="radio" aria-checked="${selected ? "true" : "false"}">
             <td>
               <div class="vehicle-name">${escapeHtml(v.manufacturer)} ${escapeHtml(v.model)} (${escapeHtml(v.year)})</div>
-              <div class="vehicle-sub">${escapeHtml(v.variant)}</div>
             </td>
             <td>
               <div>${escapeHtml(v.camera_type)}</div>
@@ -598,7 +591,7 @@
     kvList.hidden = false;
 
     $("spec-vehicle-title").textContent = `${v.manufacturer} ${v.model} (${v.year})`;
-    $("spec-vehicle-variant").textContent = v.variant || "";
+    $("spec-vehicle-variant").textContent = "";
     $("spec-id").textContent = v.id || "--";
     $("spec-camera").textContent = v.camera_type || "--";
     $("spec-position").textContent = v.camera_position || "--";
@@ -988,7 +981,7 @@
 
     $("rep-year").textContent = String(r.year || "—");
     $("rep-make").textContent = r.manufacturer || "—";
-    $("rep-model").textContent = `${r.model || ""} ${r.variant ? `(${r.variant})` : ""}`.trim();
+    $("rep-model").textContent = r.model || "—";
     $("rep-vin").textContent = r.vin || "—";
     $("rep-camera").textContent = r.camera_type || "Front ADAS Camera";
     $("rep-sw-ver").textContent = r.software_version || "V49.25";
