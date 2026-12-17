@@ -675,6 +675,7 @@
     const stage = appState.calibrationStage;
     const veh = appState.selectedVehicle;
     const vehLabel = veh ? `${veh.manufacturer} ${veh.model} (${veh.year})` : "selected vehicle";
+    const distStr = `${Number((veh && veh.target_distance_m) || 1.5).toFixed(2)} m`;
 
     const dot = $("cal-modal-dot");
     const titleEl = $("cal-modal-title");
@@ -705,9 +706,9 @@
       dot.classList.add("is-warn");
       titleEl.textContent = "Confirm Calibration Board";
       promptView.hidden = false;
-      $("modal-prompt-title").textContent = "Scan complete — module alignment applied.";
+      $("modal-prompt-title").textContent = "Scan complete: Module alignment applied.";
       $("modal-prompt-body").textContent =
-        "The mounting offset has been isolated and applied to the reference camera. Check the calibration monitor and confirm that the ChArUco board is displayed.";
+        `The mounting offset has been isolated and applied to the reference camera. Check the calibration monitor, confirm that the ChArUco board is displayed, and ensure the distance between the ChArUco board display and the front of the car is ${distStr} (${vehLabel} specification).`;
       footer.hidden = false;
       closeBtn.hidden = false;
       cancelBtn.hidden = false;
@@ -732,7 +733,7 @@
       promptView.hidden = false;
       $("modal-prompt-title").textContent = "Inverse warping complete.";
       $("modal-prompt-body").textContent =
-        "The corrected OEM calibration image is now shown on the monitor. Confirm that the warped image is displayed properly, then start ADAS calibration.";
+        `The corrected OEM calibration image is now shown on the monitor. Confirm that the warped image is displayed properly and ensure the distance between the display and the front of the car remains ${distStr} before starting ADAS calibration.`;
       footer.hidden = false;
       closeBtn.hidden = false;
       cancelBtn.hidden = false;
@@ -784,19 +785,19 @@
       if (stage === "scan_b1") {
         appState.calibrationStage = "scanning_b1";
         renderCalibrationModal();
-        await sleep(550);
+        await sleep(4500);
         appState.calibrationStage = "awaiting_charuco_confirm";
       } else if (stage === "confirm_charuco") {
         appState.checklist.charuco_confirmed = true;
         appState.calibrationStage = "warping_oem";
         renderCalibrationModal();
-        await sleep(600);
+        await sleep(4500);
         appState.calibrationStage = "awaiting_warped_confirm";
       } else if (stage === "confirm_warped") {
         appState.checklist.warped_confirmed = true;
         appState.calibrationStage = "running_calibration";
         renderCalibrationModal();
-        await sleep(650);
+        await sleep(7000);
         appState.calibrationStage = "completed";
         createAndSaveReport();
       }
