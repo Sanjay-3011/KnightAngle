@@ -39,7 +39,7 @@
       target_width_m: 2.80,
       target_height_m: 1.68,
       requirements:
-        "Vehicle positioned in bay, steering wheel centered, ignition ON (engine OFF). Target image KA_OEM_NEXON_2024.png bound exclusively to this profile.",
+        "Vehicle positioned in bay, steering wheel centered, ignition ON (engine OFF). OEM calibration target verified for this profile.",
     },
     {
       id: "TATA-SAFARI-2024-IN",
@@ -59,7 +59,7 @@
       target_width_m: 2.80,
       target_height_m: 1.68,
       requirements:
-        "Verify ride height and tire pressure (33 PSI). Target image KA_OEM_SAFARI_2024.png bound exclusively to this profile.",
+        "Verify ride height and tire pressure (33 PSI). OEM calibration target verified for this profile.",
     },
     {
       id: "MAHINDRA-XUV700-2024-IN",
@@ -79,7 +79,7 @@
       target_width_m: 2.80,
       target_height_m: 1.68,
       requirements:
-        "Ensure windshield glass is clean in camera zone. Target image KA_OEM_XUV700_2024.png bound exclusively to this profile.",
+        "Ensure windshield glass is clean in camera zone. OEM calibration target verified for this profile.",
     },
     {
       id: "HYUNDAI-CRETA-2024-IN",
@@ -446,39 +446,8 @@
       const view = $(`step-${s}-view`);
       if (view) view.hidden = s !== step;
     }
-    renderSidebarNav();
     if (step === 3) {
       loadReports(appState.activeReportId);
-    }
-  }
-
-  function renderSidebarNav() {
-    const chk = appState.checklist;
-    const stage = appState.calibrationStage;
-    const doneMap = {
-      1: appState.step1Confirmed,
-      2: Boolean(chk.positioning_confirmed && chk.visibility_confirmed) && stage === "completed",
-      3: stage === "completed" && appState.currentStep === 3,
-    };
-
-    for (let s = 1; s <= 3; s++) {
-      const btn = $(`nav-step-${s}`);
-      const num = $(`nav-num-${s}`);
-      if (!btn || !num) continue;
-
-      const active = appState.currentStep === s;
-      const done = doneMap[s] && !active;
-      const unlocked = isStepUnlocked(s);
-
-      btn.disabled = !unlocked;
-      btn.classList.toggle("is-active", active);
-      btn.classList.toggle("is-done", done);
-      if (active) {
-        btn.setAttribute("aria-current", "step");
-      } else {
-        btn.removeAttribute("aria-current");
-      }
-      num.textContent = done ? "✓" : String(s);
     }
   }
 
@@ -488,9 +457,6 @@
       const title = `${veh.manufacturer} ${veh.model} (${veh.year})`;
       $("topbar-vehicle-summary").textContent = title;
       $("topbar-vin-summary").textContent = veh.vin || "VIN Not Set";
-      $("sidebar-vehicle").textContent = title;
-      $("sidebar-procedure").textContent = veh.procedure || "--";
-      $("sidebar-distance").textContent = `${Number(veh.target_distance_m || 0).toFixed(2)} m`;
     }
 
     syncInputFields();
@@ -498,7 +464,6 @@
     renderVehicleSpecs();
     renderStep2();
     renderCalibrationModal();
-    renderSidebarNav();
   }
 
   function syncInputFields() {
@@ -603,7 +568,7 @@
     $("spec-procedure").textContent = v.procedure || "--";
     $("spec-distance").textContent = `${Number(v.target_distance_m || 0).toFixed(2)} m`;
     $("spec-screen-size").textContent = `${Number(v.target_width_m || 0).toFixed(2)} m × ${Number(v.target_height_m || 0).toFixed(2)} m`;
-    $("spec-oem-image").textContent = v.oem_image_available ? (v.oem_image_file || "Verified") : "Not Stored";
+    $("spec-oem-image").textContent = v.oem_image_available ? "Verified" : "Not Stored";
 
     const badge = $("step1-target-badge");
     const reqBox = $("spec-requirements-box");
@@ -618,7 +583,7 @@
       $("spec-requirements-text").textContent = v.requirements || "";
       missBox.hidden = true;
       btn.disabled = false;
-      footerNote.textContent = `Target ${v.oem_image_file} bound to this profile`;
+      footerNote.textContent = "OEM calibration target verified for this profile";
     } else {
       badge.className = "status-tag is-fail";
       badge.textContent = "OEM Target Missing";
@@ -689,7 +654,6 @@
     appState.checklist.positioning_confirmed = $("chk-positioning").checked;
     appState.checklist.visibility_confirmed = $("chk-visibility").checked;
     renderStep2();
-    renderSidebarNav();
   }
 
   function openCalibrationModal() {
@@ -711,7 +675,6 @@
     const stage = appState.calibrationStage;
     const veh = appState.selectedVehicle;
     const vehLabel = veh ? `${veh.manufacturer} ${veh.model} (${veh.year})` : "selected vehicle";
-    const oemFile = (veh && veh.oem_image_file) || "OEM calibration target";
 
     const dot = $("cal-modal-dot");
     const titleEl = $("cal-modal-title");
@@ -757,7 +720,7 @@
       titleEl.textContent = "Preparing OEM Target";
       busyView.hidden = false;
       $("modal-busy-title").textContent = "Preparing calibration target...";
-      $("modal-busy-desc").textContent = `Measuring bay alignment and warping ${oemFile} for ${vehLabel}.`;
+      $("modal-busy-desc").textContent = `Measuring bay alignment and warping the OEM calibration target for ${vehLabel}.`;
       footer.hidden = true;
       closeBtn.hidden = true;
       return;
@@ -769,7 +732,7 @@
       promptView.hidden = false;
       $("modal-prompt-title").textContent = "Inverse warping complete.";
       $("modal-prompt-body").textContent =
-        `The corrected OEM calibration image (${oemFile}) is now shown on the monitor. Confirm that the warped image is displayed properly, then start ADAS calibration.`;
+        "The corrected OEM calibration image is now shown on the monitor. Confirm that the warped image is displayed properly, then start ADAS calibration.";
       footer.hidden = false;
       closeBtn.hidden = false;
       cancelBtn.hidden = false;
@@ -885,7 +848,6 @@
     }
     appState.selectedReport = match || null;
     renderSelectedReport();
-    renderSidebarNav();
   }
 
   function renderSystemsRows(tbodyId, systems) {
@@ -1002,10 +964,6 @@
   // ---------------------------------------------------------------------------
 
   function bindEvents() {
-    for (let s = 1; s <= 3; s++) {
-      $(`nav-step-${s}`).addEventListener("click", () => goToStep(s));
-    }
-
     $("btn-dismiss-notice").addEventListener("click", () => {
       const strip = $("action-notice-strip");
       if (strip) strip.hidden = true;

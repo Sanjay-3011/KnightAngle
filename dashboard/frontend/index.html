@@ -33,58 +33,11 @@
           <span class="conn-dot" aria-hidden="true"></span>
           <span>ADAS Module: Connected</span>
         </div>
+        <button type="button" class="btn btn-sm" id="restart-session-btn">Restart</button>
       </div>
     </header>
 
     <div class="workspace-body">
-      <!-- LEFT GUIDED STAGE RAIL -->
-      <aside class="sidebar no-print">
-        <div>
-          <div class="sidebar-label">Calibration Workflow</div>
-          <nav class="stage-nav" aria-label="Calibration stages">
-            <button type="button" class="stage-btn is-active" data-step="1" id="nav-step-1">
-              <span class="stage-num" id="nav-num-1">1</span>
-              <span class="stage-text">
-                <span class="stage-title">Vehicle Selection</span>
-                <span class="stage-sub">Select OEM profile</span>
-              </span>
-            </button>
-            <button type="button" class="stage-btn" data-step="2" id="nav-step-2">
-              <span class="stage-num" id="nav-num-2">2</span>
-              <span class="stage-text">
-                <span class="stage-title">Hardware Positioning</span>
-                <span class="stage-sub">Mount module &amp; check view</span>
-              </span>
-            </button>
-            <button type="button" class="stage-btn" data-step="3" id="nav-step-3">
-              <span class="stage-num" id="nav-num-3">3</span>
-              <span class="stage-text">
-                <span class="stage-title">Calibration Report</span>
-                <span class="stage-sub">Diagnostic record &amp; print</span>
-              </span>
-            </button>
-          </nav>
-        </div>
-
-        <div class="sidebar-footer">
-          <div class="session-summary">
-            <span class="session-summary-title">Active Session</span>
-            <span class="session-vehicle" id="sidebar-vehicle">Tata Motors Nexon (2024)</span>
-            <div class="session-meta-row">
-              <span>Procedure</span>
-              <span class="mono" id="sidebar-procedure">STATIC-KA-NX24</span>
-            </div>
-            <div class="session-meta-row">
-              <span>Target Dist.</span>
-              <span class="mono" id="sidebar-distance">1.50 m</span>
-            </div>
-          </div>
-          <button type="button" class="btn btn-sm" id="restart-session-btn">
-            Restart Procedure
-          </button>
-        </div>
-      </aside>
-
       <!-- MAIN PROCEDURE WORKSPACE -->
       <main class="main-stage">
         <div class="stage-container">
@@ -228,8 +181,8 @@
                       <dd class="mono" id="spec-screen-size">2.80 m × 1.68 m</dd>
                     </div>
                     <div class="kv-row">
-                      <dt>Stored OEM Target Image</dt>
-                      <dd class="mono" id="spec-oem-image">KA_OEM_NEXON_2024.png</dd>
+                      <dt>OEM Calibration Target</dt>
+                      <dd id="spec-oem-image">Verified</dd>
                     </div>
                   </dl>
 
@@ -465,7 +418,7 @@
 
         <!-- Success State -->
         <div id="modal-success-view" class="modal-success-box" hidden>
-          <svg class="modal-success-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+          <svg class="modal-success-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
             <polyline points="22 4 12 14.01 9 11.01"></polyline>
           </svg>

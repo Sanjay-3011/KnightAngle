@@ -130,6 +130,10 @@ knightangle/
 ├── calibration_engine.py       # Core math engine: SO(3) fusion, virtual rotation, inverse homography
 ├── verify_calibration.py       # Automated multi-axis V&V sweep script
 ├── phone_bridge.py             # Mobile smartphone digital twin server (HTML5 DeviceOrientation)
+├── dashboard/                  # OEM Diagnostic Workstation Web Dashboard
+│   ├── backend/                # Standalone aiohttp HTTP + WebSocket server & SQLite storage
+│   ├── frontend/               # 4-step OEM diagnostic workstation UI
+│   └── data/                   # Persisted calibration history (knightangle.db)
 ├── glare_reduction.py          # Environmental reflection & tube-light suppression filter
 ├── warping.py                  # Standalone projective homography utilities
 ├── requirements.txt            # Python environment dependencies
@@ -155,12 +159,7 @@ Ensure CoppeliaSim Edu is installed and running with `Final_Environment.ttt`:
 coppeliaSim.sh /home/mohammed/knightangle/Final_Environment.ttt
 ```
 
-### 6.2 Running the Interactive Testbed
-```bash
-python3 main.py
-```
-
-### 6.3 Interactive Keyboard Controls
+### 6.2 Interactive Keyboard Controls (OpenCV GUI)
 | Key | Function |
 | :---: | :--- |
 | `W` / `S` | Increase / Decrease vehicle floor pitch ($\pm 2.0^\circ$) |
@@ -175,23 +174,11 @@ python3 main.py
 | `R` | Reset vehicle orientation to level ground |
 | `Q` | Graceful exit & shutdown |
 
-### 6.4 Technician Dashboard & Cloud Backend
-Launch the mobile Technician Dashboard backend (`dashboard/backend/server.py`) and connect it to the live simulation:
-```bash
-# Terminal 1: Start Dashboard Backend (http://localhost:8000)
-python3 -m dashboard.backend.server
-
-# Terminal 2: Start Simulation (with CoppeliaSim, or add --synthetic without CoppeliaSim)
-python3 main.py
-```
-- Open `http://localhost:8000` (when running the backend locally on the same machine).
-- The dashboard stays in `Not connected` until `main.py` starts, then streams the three optical feeds (`Traditional bay`, `Smart target`, `OEM ADAS feed`), live Dual-IMU telemetry/waveforms, guided 3-stage calibration (`Scan` → `Auto correct` → `Calibrate`), and printable PDF calibration reports persisted in SQLite (`dashboard/data/knightangle.db`).
-
-### 6.5 Automated Verification Suite
+### 6.3 Automated Verification Suite
 Run empirical multi-point sweep across $-10^\circ$ to $+10^\circ$ incline:
 ```bash
 python3 verify_calibration.py
 ```
 
-### 6.6 Smartphone Physical Digital Twin
+### 6.4 Smartphone Physical Digital Twin
 Open `http://<your-ip>:8080` in your smartphone browser to tilt your physical device and observe the digital twin vehicle tilt in real time!
