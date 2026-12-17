@@ -1,664 +1,488 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KnightAngle Technician Dashboard</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">
-    globalThis.tailwind = globalThis.tailwind || {};
-    globalThis.tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            'surface': '#0B1220',
-            'on-surface': '#EDF0FF',
-            'on-surface-variant': '#A4ABBE',
-            'surface-container-low': '#0E1524',
-            'surface-container': '#121826',
-            'surface-container-high': '#1A2234',
-            'surface-container-highest': '#242D42',
-            'outline': '#404757',
-            'outline-variant': '#2A3040',
-            'primary': '#10B981',
-            'on-primary': '#002113',
-            'primary-container': '#003824',
-            'on-primary-container': '#6FFBBE',
-            'emerald': '#10B981',
-            'on-emerald': '#002113',
-            'emerald-container': '#003824',
-            'on-emerald-container': '#6FFBBE',
-            'amber': '#F59E0B',
-            'on-amber': '#2A1700',
-            'amber-container': '#472A00',
-            'on-amber-container': '#FFDDB8',
-            'orange': '#F97316',
-            'on-orange': '#341100',
-            'orange-container': '#552100',
-            'on-orange-container': '#FFDBCA',
-            'cyan': '#06B6D4',
-            'cyan-bright': '#4CD7F6',
-            'violet': '#8B5CF6',
-            'violet-bright': '#D0BCFF',
-          },
-          borderRadius: {
-            'sm': '6px',
-            'DEFAULT': '8px',
-            'md': '12px',
-            'lg': '16px',
-            'xl': '20px',
-            'full': '9999px',
-          },
-          spacing: {
-            'gutter-xs': '4px',
-            'gutter-sm': '8px',
-            'gutter-md': '12px',
-            'gutter-lg': '16px',
-            'gutter-xl': '24px',
-            'section': '32px',
-            'page-margin': '16px',
-          },
-          fontFamily: {
-            'display': ['"JetBrains Mono"', 'monospace'],
-            'headline': ['"Inter"', 'system-ui', 'sans-serif'],
-            'title': ['"Inter"', 'system-ui', 'sans-serif'],
-            'body': ['"Inter"', 'system-ui', 'sans-serif'],
-            'label': ['"Inter"', 'system-ui', 'sans-serif'],
-            'mono': ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
-          },
-          fontSize: {
-            'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
-            'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
-            'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
-            'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
-            'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
-            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
-            'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
-            'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
-            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
-            'mono-lg': ['20px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '700' }],
-            'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
-            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
-          },
-          transitionDuration: {
-            'state-change': '120ms',
-            'surface-enter': '240ms',
-            'surface-exit': '160ms',
-            'lock-pulse': '1600ms',
-          },
-        },
-      },
-    };
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-  <style>
-    .material-symbols-outlined {
-      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
-      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
-    }
-    @keyframes dot-blink {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.35; transform: scale(0.85); }
-    }
-    @keyframes start-pulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
-      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-    }
-    .animate-dot-blink { animation: dot-blink 1.4s ease-in-out infinite; }
-    .animate-start-pulse { animation: start-pulse 1.8s ease-in-out infinite; }
-    @media (prefers-reduced-motion: reduce) {
-      .animate-dot-blink, .animate-start-pulse, .animate-pulse { animation: none !important; }
-      * { transition-duration: 0.01ms !important; }
-    }
-
-    /* White A4 preview tokens inside dark app */
-    .a4-paper { background-color: #ffffff; color: #0f172a; }
-    .a4-muted { color: #475569; }
-    .a4-border { border-color: #e2e8f0; }
-    .a4-card { background-color: #f8fafc; border: 1px solid #e2e8f0; }
-    .a4-stamp { border: 2px solid #10b981; color: #047857; background-color: #ecfdf5; }
-
-    /* Print / Save as PDF clean A4 layout */
-    @media print {
-      body { background: #ffffff !important; color: #0f172a !important; }
-      .no-print { display: none !important; }
-      #view-report { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
-      .a4-paper { border: none !important; padding: 0 !important; box-shadow: none !important; }
-    }
-  </style>
+  <title>KnightAngle — Front ADAS Camera Calibration</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23172B4D' stroke-width='2'%3E%3Crect width='24' height='24' rx='4' fill='%23172B4D' stroke='none'/%3E%3Ccircle cx='12' cy='12' r='3.5' stroke='%23FFFFFF'/%3E%3Cpath d='M5 8V6a1 1 0 0 1 1-1h2M16 5h2a1 1 0 0 1 1 1v2M19 16v2a1 1 0 0 1-1 1h-2M8 19H6a1 1 0 0 1-1-1v-2' stroke='%23FFFFFF'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body class="bg-surface text-on-surface font-body antialiased selection:bg-emerald/30 selection:text-on-surface">
+<body>
+  <div class="app-shell">
 
-  <!-- ==================== SCREEN 1: HOME (CONNECT) ==================== -->
-  <div id="view-home" class="min-h-[844px] w-full max-w-[390px] mx-auto px-page-margin pt-gutter-lg pb-gutter-xl flex flex-col justify-between gap-gutter-lg">
-
-    <!-- 1. Top Bar (ADAS Module Status Card) -->
-    <header id="home-module-card" class="rounded-xl bg-surface-container/90 backdrop-blur-md border border-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
-      <div class="flex items-center gap-gutter-md min-w-0">
-        <div id="home-module-icon-box" class="relative w-11 h-11 rounded-md bg-surface-container-high flex items-center justify-center shrink-0">
-          <svg id="home-module-chip-svg" viewBox="0 0 24 24" class="w-6 h-6 text-on-surface-variant" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="7" y="7" width="10" height="10" rx="1.5"></rect>
-            <rect x="10" y="10" width="4" height="4" rx="0.5"></rect>
-            <path d="M9 3v4M12 3v4M15 3v4M9 17v4M12 17v4M15 17v4M3 9h4M3 12h4M3 15h4M17 9h4M17 12h4M17 15h4"></path>
-          </svg>
-          <span id="home-module-dot" class="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-on-surface-variant ring-2 ring-surface-container" aria-hidden="true"></span>
+    <!-- TOP STATUS BAR -->
+    <header class="topbar no-print">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-name">KNIGHTANGLE</span>
         </div>
-        <div class="flex flex-col min-w-0 leading-tight">
-          <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">ADAS MODULE</span>
-          <span id="home-module-text" class="font-title text-title-md text-on-surface-variant mt-0.5">Not connected</span>
-        </div>
+        <div class="topbar-divider" aria-hidden="true"></div>
+        <span class="topbar-context">Front ADAS Camera Calibration</span>
       </div>
 
-      <div class="flex items-center gap-2.5 shrink-0">
-        <svg id="home-module-signal-icon" viewBox="0 0 24 20" class="w-5 h-4 text-on-surface-variant opacity-45" fill="currentColor" aria-hidden="true">
-          <rect x="2" y="14" width="2.4" height="4" rx="1"></rect>
-          <rect x="6.5" y="11" width="2.4" height="7" rx="1"></rect>
-          <rect x="11" y="8" width="2.4" height="10" rx="1"></rect>
-          <rect x="15.5" y="5" width="2.4" height="13" rx="1"></rect>
-          <rect x="20" y="2" width="2.4" height="16" rx="1"></rect>
-        </svg>
-        <svg id="home-module-battery-icon" viewBox="0 0 24 16" class="w-5 h-4 text-on-surface-variant opacity-55" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-          <rect x="1.5" y="2.5" width="18" height="11" rx="2"></rect>
-          <path d="M21 6v4" stroke-linecap="round" stroke-width="2"></path>
-        </svg>
+      <div class="topbar-right">
+        <div class="topbar-meta">
+          <span id="topbar-vehicle-summary">Tata Motors Nexon (2024)</span>
+          <span aria-hidden="true">·</span>
+          <span id="topbar-vin-summary" class="mono">MAT627165R1A04821</span>
+        </div>
+        <div class="conn-indicator" role="status" aria-live="polite">
+          <span class="conn-dot" aria-hidden="true"></span>
+          <span>ADAS Module: Connected</span>
+        </div>
       </div>
     </header>
 
-    <main class="flex flex-col gap-gutter-lg flex-1">
-
-      <!-- 3. Raspberry Pi 5 Hardware Card -->
-      <article class="rounded-lg bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-        <header class="flex items-center justify-between gap-gutter-sm">
-          <div class="flex items-center gap-gutter-md">
-            <span class="relative flex h-3 w-3 shrink-0" aria-hidden="true">
-              <span id="pi-dot" class="inline-flex h-3 w-3 rounded-full bg-on-surface-variant"></span>
-            </span>
-            <h2 id="pi-title" class="font-title text-title-md text-on-surface-variant">Raspberry Pi 5 offline</h2>
-          </div>
-          <span id="pi-rate-chip" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high text-on-surface-variant font-mono text-mono-sm">-- Hz</span>
-        </header>
-
-        <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
-          <div id="sensor-imu1-card" class="rounded-md bg-red-950/40 border border-red-500/60 p-gutter-sm flex flex-col items-start gap-gutter-xs text-left">
-            <span class="font-label text-label-sm text-on-surface-variant">IMU 1</span>
-            <span id="sensor-imu1-state" class="font-mono text-mono-sm text-red-400 leading-tight">IMU 1 disengaged</span>
-          </div>
-          <div id="sensor-cam-card" class="rounded-md bg-red-950/40 border border-red-500/60 p-gutter-sm flex flex-col items-start gap-gutter-xs text-left">
-            <span class="font-label text-label-sm text-on-surface-variant leading-tight">Reference camera</span>
-            <span id="sensor-cam-state" class="font-mono text-mono-sm text-red-400 leading-tight">Camera disengaged</span>
-          </div>
-          <div id="sensor-imu2-card" class="rounded-md bg-red-950/40 border border-red-500/60 p-gutter-sm flex flex-col items-start gap-gutter-xs text-left">
-            <span class="font-label text-label-sm text-on-surface-variant">IMU 2</span>
-            <span id="sensor-imu2-state" class="font-mono text-mono-sm text-red-400 leading-tight">IMU 2 disengaged</span>
-          </div>
-        </div>
-      </article>
-
-      <!-- 4 & 5. Vehicle Profile Dropdown Card -->
-      <section aria-labelledby="vehicle-heading" class="rounded-lg bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between gap-gutter-sm">
-          <label for="vehicle-select" id="vehicle-heading" class="font-title text-title-md text-on-surface">Vehicle Profile</label>
-          <span class="font-mono text-mono-sm text-on-surface-variant">OEM SPEC</span>
+    <div class="workspace-body">
+      <!-- LEFT GUIDED STAGE RAIL -->
+      <aside class="sidebar no-print">
+        <div>
+          <div class="sidebar-label">Calibration Workflow</div>
+          <nav class="stage-nav" aria-label="Calibration stages">
+            <button type="button" class="stage-btn is-active" data-step="1" id="nav-step-1">
+              <span class="stage-num" id="nav-num-1">1</span>
+              <span class="stage-text">
+                <span class="stage-title">Vehicle Selection</span>
+                <span class="stage-sub">Select OEM profile</span>
+              </span>
+            </button>
+            <button type="button" class="stage-btn" data-step="2" id="nav-step-2">
+              <span class="stage-num" id="nav-num-2">2</span>
+              <span class="stage-text">
+                <span class="stage-title">Hardware Positioning</span>
+                <span class="stage-sub">Mount module &amp; check view</span>
+              </span>
+            </button>
+            <button type="button" class="stage-btn" data-step="3" id="nav-step-3">
+              <span class="stage-num" id="nav-num-3">3</span>
+              <span class="stage-text">
+                <span class="stage-title">Calibration Report</span>
+                <span class="stage-sub">Diagnostic record &amp; print</span>
+              </span>
+            </button>
+          </nav>
         </div>
 
-        <div class="relative">
-          <select id="vehicle-select" style="background-image: none;" class="w-full min-h-[48px] pl-gutter-md pr-gutter-xl rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-body text-body-sm appearance-none focus:outline-none focus:ring-2 focus:ring-emerald focus:border-emerald">
-            <option value="nexon">Tata Nexon (2024) — Front ADAS Camera</option>
-            <option value="harrier">Tata Harrier (2023) — Front ADAS Camera</option>
-            <option value="xuv700">Mahindra XUV700 (2023) — Front ADAS Camera</option>
-            <option value="creta">Hyundai Creta (2024) — Front ADAS Camera</option>
-            <option value="hector">MG Hector (2023) — Front ADAS Camera</option>
-          </select>
-          <span class="material-symbols-outlined text-on-surface-variant pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" aria-hidden="true">expand_more</span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
-          <div class="rounded-md bg-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
-            <span class="font-label text-label-sm text-on-surface-variant">Target Distance</span>
-            <span id="spec-dist" class="font-mono text-mono-md text-on-surface tabular-nums">1.50 m</span>
+        <div class="sidebar-footer">
+          <div class="session-summary">
+            <span class="session-summary-title">Active Session</span>
+            <span class="session-vehicle" id="sidebar-vehicle">Tata Motors Nexon (2024)</span>
+            <div class="session-meta-row">
+              <span>Procedure</span>
+              <span class="mono" id="sidebar-procedure">STATIC-KA-NX24</span>
+            </div>
+            <div class="session-meta-row">
+              <span>Target Dist.</span>
+              <span class="mono" id="sidebar-distance">1.50 m</span>
+            </div>
           </div>
-          <div class="rounded-md bg-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
-            <span class="font-label text-label-sm text-on-surface-variant">Pitch Tolerance</span>
-            <span id="spec-tol" class="font-mono text-mono-md text-emerald tabular-nums">±0.15°</span>
+          <button type="button" class="btn btn-sm" id="restart-session-btn">
+            Restart Procedure
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN PROCEDURE WORKSPACE -->
+      <main class="main-stage">
+        <div class="stage-container">
+
+          <!-- TRANSIENT NOTICE STRIP (Shown only on API/validation error) -->
+          <div id="action-notice-strip" class="notice-strip is-error no-print" hidden>
+            <div class="notice-main">
+              <span id="action-notice-text"></span>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-dismiss-notice">Dismiss</button>
           </div>
+
+          <!-- ==================== STEP 1: VEHICLE SELECTION ==================== -->
+          <section id="step-1-view" class="step-view">
+            <div class="stage-header">
+              <div>
+                <div class="stage-kicker">Vehicle &amp; Target Binding</div>
+                <h1 class="stage-h1">Select Vehicle Profile</h1>
+                <p class="stage-desc">Select the vehicle for which the front ADAS camera calibration is being performed.</p>
+              </div>
+              <div class="stage-header-actions">
+                <span id="step1-target-badge" class="status-tag is-pass">OEM Target Ready</span>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <!-- Left: Searchable Vehicle Directory & VIN/Shop Info -->
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Vehicle Directory</h2>
+                  <span class="panel-subtitle mono" id="vehicle-count-label">4 profiles</span>
+                </div>
+                <div class="panel-body">
+                  <div class="vehicle-toolbar">
+                    <div class="search-wrap" style="flex: 1;">
+                      <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                      </svg>
+                      <input type="search" id="vehicle-search" class="input" placeholder="Search manufacturer, model, year, or procedure...">
+                    </div>
+                    <select id="vehicle-make-filter" class="select" style="width: 155px;" aria-label="Filter by manufacturer">
+                      <option value="">All Makes</option>
+                    </select>
+                  </div>
+
+                  <div class="vehicle-table-wrap">
+                    <table class="vehicle-table">
+                      <thead>
+                        <tr>
+                          <th>Vehicle</th>
+                          <th>ADAS Camera</th>
+                          <th>Target Dist.</th>
+                          <th>OEM Target</th>
+                        </tr>
+                      </thead>
+                      <tbody id="vehicle-table-body"></tbody>
+                    </table>
+                  </div>
+
+                  <div class="field-grid" style="margin-top: 14px;">
+                    <div class="field">
+                      <label for="input-vin">Vehicle VIN (Optional)</label>
+                      <input type="text" id="input-vin" class="input mono" placeholder="e.g. MAT627165R1A04821">
+                    </div>
+                    <div class="field">
+                      <label for="input-technician">Technician (Optional)</label>
+                      <input type="text" id="input-technician" class="input" placeholder="R. Sharma (TECH-104)">
+                    </div>
+                  </div>
+
+                  <details class="shop-drawer">
+                    <summary>
+                      <span>Repair Shop Details (Optional for Report)</span>
+                      <span class="panel-subtitle">Click to edit</span>
+                    </summary>
+                    <div class="shop-drawer-body">
+                      <div class="field-grid">
+                        <div class="field">
+                          <label for="input-shop-name">Shop Name</label>
+                          <input type="text" id="input-shop-name" class="input" placeholder="KnightAngle Calibration Bay 01">
+                        </div>
+                        <div class="field">
+                          <label for="input-shop-address">Address</label>
+                          <input type="text" id="input-shop-address" class="input" placeholder="Service Bay Address">
+                        </div>
+                        <div class="field">
+                          <label for="input-shop-zip">Zip Code</label>
+                          <input type="text" id="input-shop-zip" class="input mono" placeholder="560001">
+                        </div>
+                        <div class="field">
+                          <label for="input-shop-phone">Telephone</label>
+                          <input type="text" id="input-shop-phone" class="input mono" placeholder="+91 80 4123 7890">
+                        </div>
+                        <div class="field">
+                          <label for="input-shop-email">Email</label>
+                          <input type="email" id="input-shop-email" class="input" placeholder="service@knightangle.local">
+                        </div>
+                        <div class="field">
+                          <label for="input-workstation-sn">Workstation S/N</label>
+                          <input type="text" id="input-workstation-sn" class="input mono" placeholder="KA-RPI5-008492">
+                        </div>
+                      </div>
+                    </div>
+                  </details>
+                </div>
+              </div>
+
+              <!-- Right: Selected Vehicle Target Details -->
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title" id="spec-vehicle-title">Tata Motors Nexon (2024)</h2>
+                    <span class="panel-subtitle" id="spec-vehicle-variant">Fearless+ S (ADAS Pack)</span>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <dl class="kv-list">
+                    <div class="kv-row">
+                      <dt>Vehicle Identification</dt>
+                      <dd class="mono" id="spec-id">TATA-NEXON-2024-IN</dd>
+                    </div>
+                    <div class="kv-row">
+                      <dt>ADAS Camera Type</dt>
+                      <dd id="spec-camera">Front Monocular (Mando)</dd>
+                    </div>
+                    <div class="kv-row">
+                      <dt>Camera Position</dt>
+                      <dd id="spec-position">Upper Center Windshield</dd>
+                    </div>
+                    <div class="kv-row">
+                      <dt>OEM Calibration Profile</dt>
+                      <dd class="mono" id="spec-procedure">STATIC-KA-NX24</dd>
+                    </div>
+                    <div class="kv-row">
+                      <dt>Target Distance</dt>
+                      <dd class="mono" id="spec-distance">1.50 m</dd>
+                    </div>
+                    <div class="kv-row">
+                      <dt>Target Display Size</dt>
+                      <dd class="mono" id="spec-screen-size">2.80 m × 1.68 m</dd>
+                    </div>
+                    <div class="kv-row">
+                      <dt>Stored OEM Target Image</dt>
+                      <dd class="mono" id="spec-oem-image">KA_OEM_NEXON_2024.png</dd>
+                    </div>
+                  </dl>
+
+                  <div id="spec-requirements-box" class="notice-strip is-info" style="margin-top: 14px;">
+                    <div class="notice-main">
+                      <span id="spec-requirements-text">Vehicle positioned in bay, steering wheel centered, ignition ON (engine OFF).</span>
+                    </div>
+                  </div>
+
+                  <div id="spec-missing-box" class="notice-strip is-error" style="margin-top: 14px;" hidden>
+                    <div class="notice-main">
+                      <span><strong>OEM Calibration Image Missing.</strong> No vehicle-specific OEM target image is stored for this profile. KnightAngle will not substitute another vehicle's target.</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="panel-footer">
+                  <span class="panel-subtitle" id="step1-footer-note">Ready to proceed</span>
+                  <button type="button" class="btn btn-primary btn-lg" id="confirm-vehicle-btn">
+                    <span>Confirm Vehicle &amp; Continue</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== STEP 2: HARDWARE POSITIONING ==================== -->
+          <section id="step-2-view" class="step-view" hidden>
+            <div class="stage-header">
+              <div>
+                <div class="stage-kicker">Physical Hardware Setup</div>
+                <h1 class="stage-h1">Position KnightAngle ADAS Module</h1>
+                <p class="stage-desc">Mount the reference module beside the front ADAS camera and verify clear visibility of the calibration display monitor.</p>
+              </div>
+              <div class="stage-header-actions">
+                <span id="step2-status-tag" class="status-tag is-warn">Technician Check Pending</span>
+              </div>
+            </div>
+
+            <div class="grid-pos">
+              <!-- Left: Uploaded Mounting Diagram -->
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Positioning Reference</h2>
+                  <span class="panel-subtitle">OEM Mounting Diagram</span>
+                </div>
+                <div class="panel-body">
+                  <div class="ref-diagram-box">
+                    <img src="assets/module-mount-ref.jpg" alt="KnightAngle ADAS module positioned beside windshield front ADAS camera">
+                    <span class="panel-subtitle" style="text-align: center;">
+                      Place the KnightAngle ADAS module as near as possible to the front ADAS camera, as shown in the image.
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Instructions & Technician Confirmation -->
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Setup Instructions &amp; Confirmation</h2>
+                </div>
+                <div class="panel-body" style="display: flex; flex-direction: column; gap: 14px;">
+                  <ol class="step-checklist">
+                    <li>
+                      <span class="step-index">1</span>
+                      <span><strong>Place the KnightAngle ADAS module as near as possible to the front ADAS camera, as shown in the image.</strong></span>
+                    </li>
+                    <li>
+                      <span class="step-index">2</span>
+                      <span>Secure the articulated mount so it does not obstruct the vehicle's ADAS camera or its field of view.</span>
+                    </li>
+                    <li>
+                      <span class="step-index">3</span>
+                      <span><strong>Make sure the reference camera on the ADAS module is clearly visible to the calibration display monitor.</strong></span>
+                    </li>
+                  </ol>
+
+                  <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border);">
+                    <label class="confirm-check-row">
+                      <input type="checkbox" id="chk-positioning">
+                      <span>I have placed the KnightAngle ADAS module as near as possible to the front ADAS camera as shown.</span>
+                    </label>
+                    <label class="confirm-check-row">
+                      <input type="checkbox" id="chk-visibility">
+                      <span>I confirm the reference camera on the ADAS module has a clear, unobstructed view of the calibration display monitor.</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="panel-footer">
+                  <button type="button" class="btn" id="step2-back-btn">Back</button>
+                  <button type="button" class="btn btn-primary btn-lg" id="begin-calibration-btn" disabled>
+                    <span>Begin Calibration</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VEHICLE DIAGNOSTIC REPORT ==================== -->
+          <section id="step-3-view" class="step-view" hidden>
+            <div class="stage-header no-print">
+              <div>
+                <div class="stage-kicker">Post-Repair Service Record</div>
+                <h1 class="stage-h1">Vehicle Diagnostic Report</h1>
+                <p class="stage-desc">Post-calibration diagnostic report for service bay records and print/download.</p>
+              </div>
+              <div class="stage-header-actions">
+                <button type="button" class="btn" id="btn-new-calibration">New Calibration</button>
+                <button type="button" class="btn" id="btn-export-csv">Download CSV</button>
+                <button type="button" class="btn" id="btn-export-json">Download JSON</button>
+                <button type="button" class="btn" id="btn-print-report">Print</button>
+                <button type="button" class="btn btn-primary" id="btn-download-pdf">Download PDF</button>
+              </div>
+            </div>
+
+            <div class="report-wrap">
+              <!-- Official Diagnostic Report Document -->
+              <article class="report-sheet" id="report-sheet">
+                <div class="report-post-repair">Post-Repair</div>
+                <h2 class="report-doc-title">Vehicle Diagnostic Report</h2>
+
+                <div class="report-banner">
+                  <span class="mono" id="rep-banner-id">Report ID: —</span>
+                  <span>The Report is created by <strong>KNIGHTANGLE</strong></span>
+                </div>
+
+                <!-- 1. Repair Shop -->
+                <div>
+                  <div class="report-section-bar">Repair Shop</div>
+                  <div class="report-lines">
+                    <div class="report-line"><strong>Shop Name:</strong> <span id="rep-shop-name">—</span></div>
+                    <div class="report-line"><strong>Address:</strong> <span id="rep-shop-address">—</span></div>
+                    <div class="report-line"><strong>Zip Code:</strong> <span class="mono" id="rep-shop-zip">—</span></div>
+                    <div class="report-line"><strong>Telephone:</strong> <span class="mono" id="rep-shop-phone">—</span></div>
+                    <div class="report-line"><strong>Email:</strong> <span id="rep-shop-email">—</span></div>
+                    <div class="report-line"><strong>SN:</strong> <span class="mono" id="rep-sn">—</span></div>
+                    <div class="report-line"><strong>Test Time:</strong> <span class="mono" id="rep-test-time">—</span></div>
+                  </div>
+                </div>
+
+                <!-- 2. Vehicle Information -->
+                <div>
+                  <div class="report-section-bar">Vehicle Information</div>
+                  <div class="report-lines">
+                    <div class="report-line"><strong>Year:</strong> <span class="mono" id="rep-year">—</span></div>
+                    <div class="report-line"><strong>Make:</strong> <span id="rep-make">—</span></div>
+                    <div class="report-line"><strong>Model:</strong> <span id="rep-model">—</span></div>
+                    <div class="report-line"><strong>VIN:</strong> <span class="mono" id="rep-vin">—</span></div>
+                    <div class="report-line"><strong>ADAS Camera:</strong> <span id="rep-camera">—</span></div>
+                    <div class="report-line"><strong>Vehicle Software Version:</strong> <span class="mono" id="rep-sw-ver">—</span></div>
+                    <div class="report-line"><strong>Diagnostic Application Version:</strong> <span class="mono" id="rep-app-ver">—</span></div>
+                    <div class="report-line"><strong>Diagnostic path:</strong> <span id="rep-diag-path">ADAS Calibration</span></div>
+                  </div>
+                </div>
+
+                <!-- 3. System fault code(Pre-Repair) -->
+                <div>
+                  <div class="report-section-bar">System fault code(Pre-Repair)</div>
+                  <div class="report-sys-note">The following systems are OK:</div>
+                  <table class="report-table">
+                    <tbody id="rep-pre-systems"></tbody>
+                  </table>
+                </div>
+
+                <!-- 4. System fault code(Post-Repair) -->
+                <div>
+                  <div class="report-section-bar">System fault code(Post-Repair)</div>
+                  <div class="report-sys-note">The following systems are OK:</div>
+                  <table class="report-table">
+                    <tbody id="rep-post-systems"></tbody>
+                  </table>
+                </div>
+
+                <!-- 5. ADAS diagnosis result(Diagnostic Scan) -->
+                <div>
+                  <div class="report-section-bar">ADAS diagnosis result(Diagnostic Scan)</div>
+                  <table class="report-table">
+                    <tbody>
+                      <tr>
+                        <td id="rep-scan-system">Frontview Camera - Windshield (FCW) -- Frontview Camera Learn</td>
+                        <td class="report-result-ok" id="rep-scan-result">Success</td>
+                        <td id="rep-scan-type">Static Target Calibration</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="report-signoff">
+                  <div class="signoff-line">Technician Signature (<span id="rep-tech-sign">—</span>)</div>
+                  <div class="signoff-line">Date / Service Stamp</div>
+                </div>
+              </article>
+            </div>
+          </section>
+
         </div>
-      </section>
-
-      <!-- 6. Previous Calibrations -->
-      <section aria-labelledby="history-heading" class="rounded-lg bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between gap-gutter-sm">
-          <h2 id="history-heading" class="font-title text-title-md text-on-surface">Previous calibrations</h2>
-          <button id="btn-view-all-history" type="button" class="font-label text-label-sm text-emerald hover:underline min-h-[48px] inline-flex items-center">View all</button>
-        </div>
-
-        <div id="history-list" class="flex flex-col gap-gutter-xs"></div>
-      </section>
-
-    </main>
-
-    <!-- 7. Pinned Bottom CTA -->
-    <footer class="pt-gutter-xs pb-gutter-xs flex flex-col gap-gutter-xs">
-      <p id="cta-helper" class="text-center font-body text-body-sm text-on-surface-variant">Connect the ADAS module to continue</p>
-      <button id="btn-backend-settings" type="button" class="hidden mx-auto font-mono text-mono-sm text-emerald hover:underline min-h-[36px] px-gutter-sm">Configure backend server URL</button>
-      <button id="btn-open-bay" type="button" disabled class="w-full min-h-[56px] px-gutter-xl rounded-md bg-surface-container-high text-on-surface-variant border border-outline-variant font-label text-label-lg flex items-center justify-center gap-gutter-sm opacity-60 cursor-not-allowed">
-        <span>Open Calibration Bay</span>
-        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_forward</span>
-      </button>
-    </footer>
-  </div>
-
-
-  <!-- ==================== SCREEN 2: CALIBRATION BAY ==================== -->
-  <div id="view-bay" class="hidden min-h-[844px] w-full max-w-[390px] mx-auto px-page-margin pt-gutter-md pb-gutter-lg flex flex-col gap-gutter-md">
-
-    <!-- 1. Header -->
-    <header class="flex items-center justify-between gap-gutter-sm">
-      <div class="flex items-center gap-gutter-sm min-w-0">
-        <button id="btn-bay-back" type="button" aria-label="Back to Home" class="min-h-[48px] min-w-[48px] rounded-md bg-surface-container border border-outline-variant inline-flex items-center justify-center text-on-surface hover:bg-surface-container-high shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
-          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
-        </button>
-        <div class="min-w-0">
-          <h1 id="bay-vehicle-title" class="font-headline text-title-md text-on-surface truncate">Tata Nexon (2024)</h1>
-          <span class="font-body text-body-sm text-on-surface-variant truncate block">Front ADAS Camera</span>
-        </div>
-      </div>
-
-      <span id="bay-module-chip" class="min-h-[48px] px-gutter-md rounded-full bg-surface-container-high border border-outline-variant inline-flex items-center gap-gutter-xs text-on-surface-variant shrink-0">
-        <span id="bay-module-dot" class="h-2 w-2 rounded-full bg-on-surface-variant shrink-0" aria-hidden="true"></span>
-        <span id="bay-module-text" class="font-label text-label-sm whitespace-nowrap">ADAS module not connected</span>
-      </span>
-    </header>
-
-    <!-- 2. Stage Tracker (01 Scan, 02 Auto correct, 03 Calibrate) -->
-    <nav aria-label="Calibration stages" class="grid grid-cols-3 gap-gutter-xs rounded-md bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-xs">
-      <div id="stage-1" class="min-h-[48px] px-gutter-xs rounded-sm bg-emerald-container/60 border border-emerald/40 flex flex-col items-center justify-center gap-gutter-xs text-on-emerald-container">
-        <span class="font-mono text-mono-sm">01</span>
-        <span class="font-label text-label-sm text-center leading-tight">Scan</span>
-      </div>
-      <div id="stage-2" class="min-h-[48px] px-gutter-xs rounded-sm border border-transparent flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant">
-        <span class="font-mono text-mono-sm">02</span>
-        <span class="font-label text-label-sm text-center leading-tight">Auto correct</span>
-      </div>
-      <div id="stage-3" class="min-h-[48px] px-gutter-xs rounded-sm border border-transparent flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant">
-        <span class="font-mono text-mono-sm">03</span>
-        <span class="font-label text-label-sm text-center leading-tight">Calibrate</span>
-      </div>
-    </nav>
-
-    <!-- 3. Feed Card (3 tabs, badges, fullscreen button, drag hint, live simulation images) -->
-    <section aria-label="Calibration Feed" class="rounded-lg bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-md flex flex-col gap-gutter-md">
-      <div role="tablist" aria-label="Simulation feeds" class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded-md bg-surface-container-low border border-outline-variant">
-        <button role="tab" id="tab-traditional" aria-selected="false" aria-controls="sim-viewport" class="sim-tab min-h-[48px] px-gutter-xs rounded-sm text-on-surface-variant font-label text-label-sm flex flex-col items-center justify-center transition-colors duration-state-change">
-          <span>Traditional bay</span>
-        </button>
-        <button role="tab" id="tab-smart" aria-selected="false" aria-controls="sim-viewport" class="sim-tab min-h-[48px] px-gutter-xs rounded-sm text-on-surface-variant font-label text-label-sm flex flex-col items-center justify-center transition-colors duration-state-change">
-          <span>Smart target</span>
-        </button>
-        <button role="tab" id="tab-oem" aria-selected="true" aria-controls="sim-viewport" class="sim-tab min-h-[48px] px-gutter-xs rounded-sm bg-emerald-container text-on-emerald-container border border-emerald/50 font-label text-label-sm flex flex-col items-center justify-center transition-colors duration-state-change">
-          <span>OEM ADAS feed</span>
-        </button>
-      </div>
-
-      <div id="sim-viewport" role="tabpanel" aria-labelledby="tab-oem" class="relative rounded-md bg-[#090d16] border border-emerald/40 overflow-hidden select-none touch-none" style="min-height: 204px;">
-        <button id="btn-fullscreen" type="button" aria-label="Full screen landscape" class="absolute top-2 right-2 z-10 min-h-[48px] min-w-[48px] rounded-md bg-surface-container/85 border border-outline-variant text-on-surface inline-flex items-center justify-center hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">fullscreen</span>
-        </button>
-
-        <!-- Simulation Feed Image Area -->
-        <div class="relative w-full h-[204px] flex items-center justify-center bg-[#090d16] overflow-hidden">
-          <img id="sim-feed-img" alt="Simulation optical feed" class="hidden w-full h-full object-contain pointer-events-none select-none" />
-          <div id="sim-feed-placeholder" class="flex flex-col items-center justify-center gap-gutter-xs px-gutter-md text-center">
-            <span class="material-symbols-outlined text-headline-lg text-on-surface-variant" aria-hidden="true">videocam_off</span>
-            <span class="font-mono text-mono-sm text-on-surface-variant">Waiting for simulation feed</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. 2x2 Grid of Cards (dashes until scan runs) -->
-    <section aria-label="Sensor measurements" class="grid grid-cols-2 gap-gutter-sm">
-      <div class="rounded-md bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
-        <span class="font-label text-label-sm text-cyan-bright">IMU 1</span>
-        <span id="imu1-pitch" class="font-mono text-mono-lg text-on-surface tabular-nums">--</span>
-        <span id="imu1-roll" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Roll --</span>
-      </div>
-      <div class="rounded-md bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
-        <span class="font-label text-label-sm text-violet-bright">IMU 2</span>
-        <span id="imu2-pitch" class="font-mono text-mono-lg text-on-surface tabular-nums">--</span>
-        <span id="imu2-roll" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Roll --</span>
-      </div>
-      <div class="rounded-md bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
-        <span class="font-label text-label-sm text-emerald leading-tight">Reference camera mount error</span>
-        <span id="mount-pitch" class="font-mono text-mono-lg text-emerald tabular-nums">--</span>
-        <span id="mount-roll" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Roll --</span>
-      </div>
-      <div class="rounded-md bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
-        <span class="font-label text-label-sm text-amber leading-tight">Environmental error (A)</span>
-        <span id="env-pitch" class="font-mono text-mono-lg text-on-surface tabular-nums">--</span>
-        <span id="env-roll" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Roll --</span>
-      </div>
-    </section>
-
-    <!-- Simple Progress Bar (visible during Scan / Calibrate) -->
-    <div id="progress-wrap" class="hidden rounded-md bg-surface-container border border-outline-variant p-gutter-sm">
-      <div class="w-full h-2 rounded-full bg-surface-container-low overflow-hidden">
-        <div id="progress-bar" class="h-full bg-emerald rounded-full transition-all duration-state-change" style="width: 0%;"></div>
-      </div>
+      </main>
     </div>
-
-    <!-- 5. Collapsed Live Waveforms Row -->
-    <section aria-label="Live Waveforms" class="rounded-lg bg-surface-container-high/95 backdrop-blur-md border border-outline-variant overflow-hidden">
-      <button id="sheet-toggle" type="button" aria-expanded="false" aria-controls="chart-sheet-body" class="w-full min-h-[48px] px-gutter-lg flex items-center justify-between text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
-        <div class="flex items-center gap-gutter-sm">
-          <span class="material-symbols-outlined text-title-md text-cyan-bright" aria-hidden="true">show_chart</span>
-          <span class="font-title text-title-md">Live Waveforms</span>
-        </div>
-        <div class="flex items-center gap-gutter-sm">
-          <span class="font-mono text-mono-sm text-cyan-bright">IMU1</span>
-          <span class="font-mono text-mono-sm text-violet-bright">IMU2</span>
-          <span class="font-mono text-mono-sm text-emerald">B1</span>
-          <span id="sheet-chevron" class="material-symbols-outlined text-on-surface-variant transition-transform duration-state-change" aria-hidden="true">expand_less</span>
-        </div>
-      </button>
-
-      <div id="chart-sheet-body" class="hidden px-gutter-lg pb-gutter-lg pt-gutter-xs border-t border-outline-variant">
-        <canvas id="telemetry-chart" width="326" height="120" class="w-full h-[120px] rounded-sm bg-surface-container-low"></canvas>
-      </div>
-    </section>
-
-    <!-- 6. Final Results Card (appears ONLY after calibration) -->
-    <section id="final-results-card" class="hidden rounded-lg bg-surface-container/90 backdrop-blur-md border border-emerald/50 p-gutter-lg flex flex-col gap-gutter-md">
-      <header class="flex items-center justify-between gap-gutter-sm">
-        <h2 class="font-headline text-headline-md text-on-surface">Final results</h2>
-        <span id="final-status-badge" class="px-gutter-md py-gutter-xs rounded-full bg-emerald text-on-emerald font-mono text-mono-sm">PASS</span>
-      </header>
-      <div class="grid grid-cols-2 gap-gutter-sm">
-        <div class="rounded-md bg-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-sm text-on-surface-variant">Vehicle</span>
-          <span id="final-vehicle" class="font-body text-body-sm text-on-surface">--</span>
-        </div>
-        <div class="rounded-md bg-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-sm text-on-surface-variant">Environmental error (A)</span>
-          <span id="final-env" class="font-mono text-mono-sm text-on-surface tabular-nums">--</span>
-        </div>
-        <div class="rounded-md bg-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-sm text-on-surface-variant">Reference camera mount error</span>
-          <span id="final-mount" class="font-mono text-mono-sm text-emerald tabular-nums">--</span>
-        </div>
-        <div class="rounded-md bg-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-sm text-on-surface-variant">Duration &amp; Time</span>
-          <span id="final-duration-time" class="font-mono text-mono-sm text-on-surface tabular-nums">--</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. Timestamped Log (ALWAYS LAST section) -->
-    <section aria-label="Timestamped log" class="rounded-lg bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
-      <h2 class="font-label text-label-sm text-on-surface-variant uppercase pb-gutter-xs">Timestamped log</h2>
-      <div id="timestamped-log" class="flex flex-col gap-gutter-xs font-mono text-mono-sm text-on-surface-variant tabular-nums"></div>
-    </section>
-
-    <!-- 8. Pinned Bottom: Concise Log Strip + Primary Button -->
-    <footer class="pt-gutter-xs pb-gutter-sm flex flex-col gap-gutter-sm">
-      <div class="px-gutter-md py-gutter-xs rounded-sm bg-surface-container border border-outline-variant">
-        <p id="concise-strip" class="font-mono text-mono-sm text-on-surface-variant truncate">Ready to scan</p>
-      </div>
-      <button id="btn-primary" type="button" class="w-full min-h-[56px] px-gutter-xl rounded-md bg-emerald text-on-emerald font-label text-label-lg flex items-center justify-center gap-gutter-sm animate-start-pulse transition-transform duration-state-change active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
-        <span id="primary-btn-text">START SCAN</span>
-      </button>
-    </footer>
   </div>
 
-
-  <!-- ==================== SCREEN 3: REPORT ==================== -->
-  <div id="view-report" class="hidden min-h-[844px] w-full max-w-[390px] mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-md">
-
-    <header class="no-print flex items-center justify-between gap-gutter-sm">
-      <div class="flex items-center gap-gutter-sm">
-        <button id="btn-report-back" type="button" aria-label="Back" class="min-h-[48px] min-w-[48px] rounded-md bg-surface-container border border-outline-variant inline-flex items-center justify-center text-on-surface hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
-          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
-        </button>
-        <h1 class="font-headline text-title-md text-on-surface">Calibration Report</h1>
+  <!-- CALIBRATION POPUP MODAL -->
+  <div id="cal-modal" class="modal-backdrop no-print" hidden role="dialog" aria-modal="true" aria-labelledby="cal-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-status-dot" id="cal-modal-dot" aria-hidden="true"></span>
+          <h2 class="modal-title" id="cal-modal-title">Calibration In Progress</h2>
+        </div>
+        <button type="button" class="modal-close" id="cal-modal-close" aria-label="Close">×</button>
       </div>
 
-      <button id="btn-print" type="button" class="min-h-[48px] px-gutter-md rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm inline-flex items-center gap-gutter-xs hover:bg-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
-        <span class="material-symbols-outlined text-title-md text-emerald" aria-hidden="true">picture_as_pdf</span>
-        <span id="print-label">Print / Save as PDF</span>
-      </button>
-    </header>
-
-    <!-- White A4 Page Preview -->
-    <main id="a4-report-page" class="a4-paper rounded-md p-gutter-lg flex flex-col gap-gutter-md border border-outline-variant">
-
-      <!-- 1. Report Header -->
-      <div class="flex items-start justify-between gap-gutter-sm pb-gutter-md border-b a4-border">
-        <div class="flex items-start gap-gutter-sm">
-          <span class="material-symbols-outlined text-headline-lg text-emerald" aria-hidden="true">precision_manufacturing</span>
+      <div class="modal-body">
+        <!-- Busy / In Progress State -->
+        <div id="modal-busy-view" class="modal-busy-box" hidden>
+          <div class="modal-spinner" aria-hidden="true"></div>
           <div>
-            <p class="font-headline text-label-lg font-bold">KnightAngle</p>
-            <h2 class="font-headline text-title-md font-bold">ADAS Camera Calibration Report</h2>
-            <p id="rpt-header-meta" class="font-mono text-mono-sm a4-muted">RPT #KA-0942 • --</p>
+            <div class="modal-lead" id="modal-busy-title">Processing...</div>
+            <div class="modal-sub" id="modal-busy-desc">Please wait while the calibration step completes.</div>
           </div>
         </div>
-        <span id="rpt-stamp" class="a4-stamp px-gutter-sm py-gutter-xs rounded-sm font-mono text-mono-sm font-bold shrink-0">PASS</span>
+
+        <!-- Prompt / Confirmation State -->
+        <div id="modal-prompt-view" class="modal-prompt-box" hidden>
+          <div class="modal-lead" id="modal-prompt-title"></div>
+          <p class="modal-text" id="modal-prompt-body"></p>
+        </div>
+
+        <!-- Success State -->
+        <div id="modal-success-view" class="modal-success-box" hidden>
+          <svg class="modal-success-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <div>
+            <div class="modal-lead">Calibration Successful</div>
+            <div class="modal-sub" id="modal-success-desc">Front ADAS camera calibration completed successfully. Click OK to view the diagnostic report.</div>
+          </div>
+        </div>
       </div>
 
-      <!-- 2. Vehicle -->
-      <section class="flex flex-col gap-gutter-xs">
-        <div class="flex items-center justify-between">
-          <h3 class="font-label text-label-sm a4-muted uppercase">Vehicle</h3>
-          <button id="btn-edit-report-meta" type="button" class="no-print font-label text-label-sm text-emerald hover:underline">Edit VIN / Bay</button>
-        </div>
-        <div class="a4-card rounded-sm p-gutter-sm grid grid-cols-2 gap-gutter-xs font-body text-body-sm">
-          <div><span class="a4-muted">Make / Model:</span> <span id="rpt-vehicle">--</span></div>
-          <div><span class="a4-muted">Year:</span> <span id="rpt-year">--</span></div>
-          <div><span class="a4-muted">Camera:</span> <span id="rpt-camera">Front ADAS Camera</span></div>
-          <div><span class="a4-muted">Reg No:</span> <span id="rpt-reg" class="font-mono">--</span></div>
-          <div class="col-span-2"><span class="a4-muted">VIN:</span> <span id="rpt-vin" class="font-mono">--</span></div>
-        </div>
-      </section>
-
-      <!-- 3. Workshop -->
-      <section class="flex flex-col gap-gutter-xs">
-        <h3 class="font-label text-label-sm a4-muted uppercase">Workshop</h3>
-        <div class="a4-card rounded-sm p-gutter-sm grid grid-cols-3 gap-gutter-xs font-body text-body-sm">
-          <div><span class="a4-muted block">Workshop</span><span id="rpt-workshop">--</span></div>
-          <div><span class="a4-muted block">Bay</span><span id="rpt-bay">--</span></div>
-          <div><span class="a4-muted block">Technician</span><span id="rpt-tech">--</span></div>
-        </div>
-      </section>
-
-      <!-- 4. Equipment -->
-      <section class="flex flex-col gap-gutter-xs">
-        <h3 class="font-label text-label-sm a4-muted uppercase">Equipment</h3>
-        <div class="a4-card rounded-sm p-gutter-sm font-body text-body-sm flex flex-col gap-gutter-xs">
-          <div><span class="a4-muted">Module ID:</span> <span id="rpt-module" class="font-mono">KA-MOD-5504</span> • <span id="rpt-hw">Raspberry Pi 5</span></div>
-          <div><span class="a4-muted">Sensors:</span> IMU 1 (100 Hz), IMU 2 (100 Hz), Reference camera</div>
-          <div><span class="a4-muted">Software:</span> <span id="rpt-sw" class="font-mono">KnightAngle OS v2.4.1</span></div>
-        </div>
-      </section>
-
-      <!-- 5. Procedure -->
-      <section class="flex flex-col gap-gutter-xs">
-        <h3 class="font-label text-label-sm a4-muted uppercase">Procedure</h3>
-        <div class="a4-card rounded-sm p-gutter-sm font-body text-body-sm flex justify-between gap-gutter-xs">
-          <span>Static Front Camera Calibration</span>
-          <span id="rpt-proc" class="font-mono">1.50 m • ±0.15°</span>
-        </div>
-      </section>
-
-      <!-- 6. Measurements Before Correction -->
-      <section class="flex flex-col gap-gutter-xs">
-        <h3 class="font-label text-label-sm a4-muted uppercase">Measurements Before Correction</h3>
-        <div class="a4-card rounded-sm p-gutter-sm grid grid-cols-2 gap-gutter-xs font-mono text-mono-sm">
-          <div>IMU 1: <span id="rpt-imu1">--</span></div>
-          <div>IMU 2: <span id="rpt-imu2">--</span></div>
-          <div>Mount err: <span id="rpt-mount">--</span></div>
-          <div>Env (A): <span id="rpt-env">--</span></div>
-        </div>
-      </section>
-
-      <!-- 7. Correction Applied -->
-      <section class="flex flex-col gap-gutter-xs">
-        <h3 class="font-label text-label-sm a4-muted uppercase">Correction Applied</h3>
-        <div id="rpt-correction" class="a4-card rounded-sm p-gutter-sm font-body text-body-sm">
-          Mount error compensated; OEM target inverse warped for Environmental error (A).
-        </div>
-      </section>
-
-      <!-- 8. OEM Calibration Result -->
-      <section class="flex flex-col gap-gutter-xs">
-        <h3 class="font-label text-label-sm a4-muted uppercase">OEM Calibration Result</h3>
-        <div class="a4-card rounded-sm p-gutter-sm grid grid-cols-3 gap-gutter-xs font-mono text-mono-sm">
-          <div>Result: <span id="rpt-res-status">PASS</span></div>
-          <div>Dur: <span id="rpt-dur">--</span></div>
-          <div id="rpt-time">--</div>
-        </div>
-      </section>
-
-      <!-- 9. Timestamped Event Log -->
-      <section class="flex flex-col gap-gutter-xs">
-        <h3 class="font-label text-label-sm a4-muted uppercase">Timestamped Event Log</h3>
-        <div id="rpt-logs" class="a4-card rounded-sm p-gutter-sm font-mono text-mono-sm a4-muted flex flex-col gap-gutter-xs"></div>
-      </section>
-
-      <!-- 10. Sign Off -->
-      <section class="grid grid-cols-2 gap-gutter-md pt-gutter-sm">
-        <div class="flex flex-col gap-gutter-xs">
-          <div class="h-6 border-b a4-border"></div>
-          <span id="rpt-sign-tech" class="font-body text-body-sm a4-muted">Technician • --</span>
-        </div>
-        <div class="flex flex-col gap-gutter-xs">
-          <div class="h-6 border-b a4-border"></div>
-          <span id="rpt-sign-sup" class="font-body text-body-sm a4-muted">Supervisor • --</span>
-        </div>
-      </section>
-
-      <!-- 11. Footer -->
-      <footer class="pt-gutter-sm border-t a4-border flex items-center gap-gutter-sm">
-        <svg id="rpt-qr" viewBox="0 0 36 36" class="w-10 h-10 shrink-0" aria-label="Verification QR code"></svg>
-        <div class="flex flex-col gap-gutter-xs">
-          <p class="font-body text-body-sm a4-muted leading-tight">This report records a calibration session run with the KnightAngle system. The OEM calibration routine is run by the vehicle's own system.</p>
-          <span class="font-mono text-mono-sm a4-muted">Page 1 of 1</span>
-        </div>
-      </footer>
-
-    </main>
-
-    <footer class="no-print pt-gutter-xs pb-gutter-xs">
-      <button id="btn-go-home" type="button" class="w-full min-h-[56px] px-gutter-xl rounded-md bg-emerald text-on-emerald font-label text-label-lg flex items-center justify-center gap-gutter-sm transition-transform duration-state-change active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald">
-        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
-        <span>Go to home</span>
-      </button>
-    </footer>
-  </div>
-
-
-  <!-- ==================== MODALS ==================== -->
-
-  <!-- Popup B: Before You Scan -->
-  <div id="modal-before-scan" class="hidden fixed inset-0 z-50 bg-surface/85 backdrop-blur-md flex items-center justify-center p-gutter-lg">
-    <div role="dialog" aria-modal="true" aria-labelledby="before-scan-title" class="w-full max-w-[358px] rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
-      <h2 id="before-scan-title" class="font-headline text-headline-md text-on-surface">Before you scan</h2>
-      <p class="font-body text-body-md text-on-surface-variant">Make sure the ADAS module is placed correctly and the reference camera in the ADAS module's view is clear to the display board.</p>
-      <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
-        <button id="btn-confirm-scan" type="button" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-emerald text-on-emerald font-label text-label-lg">Yes, start scan</button>
-        <button id="btn-cancel-scan" type="button" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-lg">Cancel</button>
+      <div class="modal-footer" id="modal-footer">
+        <button type="button" class="btn" id="cal-modal-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-lg" id="cal-modal-action">Confirm</button>
       </div>
     </div>
   </div>
 
-  <!-- Popup F: Calibration Complete -->
-  <div id="modal-complete" class="hidden fixed inset-0 z-50 bg-surface/85 backdrop-blur-md flex items-center justify-center p-gutter-lg">
-    <div role="dialog" aria-modal="true" aria-labelledby="complete-title" class="w-full max-w-[358px] rounded-lg bg-surface-container border border-emerald/50 p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
-      <div class="w-14 h-14 rounded-full bg-emerald-container border border-emerald flex items-center justify-center">
-        <span class="material-symbols-outlined text-headline-lg text-emerald" aria-hidden="true">check_circle</span>
-      </div>
-      <h2 id="complete-title" class="font-headline text-headline-md text-on-surface">Calibration complete</h2>
-      <button id="btn-view-results" type="button" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-emerald text-on-emerald font-label text-label-lg">View results</button>
-    </div>
-  </div>
-
-  <!-- Full-Screen Landscape Modal -->
-  <div id="landscape-modal" class="hidden fixed inset-0 z-50 bg-surface/95 backdrop-blur-md flex flex-col items-center justify-center p-gutter-md">
-    <div class="w-full max-w-[740px] rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
-      <div class="flex items-center justify-between gap-gutter-sm">
-        <span id="landscape-title" class="font-headline text-title-md text-on-surface">OEM ADAS feed</span>
-        <button id="btn-close-landscape" type="button" aria-label="Close landscape view" class="min-h-[48px] min-w-[48px] rounded-md bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface">
-          <span class="material-symbols-outlined" aria-hidden="true">close</span>
-        </button>
-      </div>
-      <div class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded-md bg-surface-container-low border border-outline-variant">
-        <button type="button" data-ls-tab="traditional" class="ls-tab min-h-[48px] rounded-sm font-label text-label-sm text-on-surface-variant">Traditional bay</button>
-        <button type="button" data-ls-tab="smart" class="ls-tab min-h-[48px] rounded-sm font-label text-label-sm text-on-surface-variant">Smart target</button>
-        <button type="button" data-ls-tab="oem" class="ls-tab min-h-[48px] rounded-sm font-label text-label-sm bg-emerald-container text-on-emerald-container border border-emerald/50">OEM ADAS feed</button>
-      </div>
-      <div class="rounded-md bg-[#090d16] border border-outline-variant overflow-hidden flex items-center justify-center aspect-video max-h-[65vh]">
-        <img id="landscape-feed-img" alt="Landscape optical feed" class="w-full h-full object-contain" />
-      </div>
-    </div>
-  </div>
-
-  <!-- View All Sessions Modal -->
-  <div id="modal-all-history" class="hidden fixed inset-0 z-50 bg-surface/85 backdrop-blur-md flex items-center justify-center p-gutter-lg">
-    <div role="dialog" aria-modal="true" aria-labelledby="all-history-title" class="w-full max-w-[358px] max-h-[80vh] rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-      <div class="flex items-center justify-between">
-        <h2 id="all-history-title" class="font-headline text-headline-md text-on-surface">Calibration History</h2>
-        <button id="btn-close-all-history" type="button" aria-label="Close history" class="min-h-[48px] min-w-[48px] rounded-md bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface">
-          <span class="material-symbols-outlined" aria-hidden="true">close</span>
-        </button>
-      </div>
-      <div id="all-history-list" class="flex flex-col gap-gutter-xs overflow-y-auto pr-gutter-xs"></div>
-    </div>
-  </div>
-
-  <!-- Edit Report Metadata Modal -->
-  <div id="modal-edit-report" class="hidden fixed inset-0 z-50 bg-surface/85 backdrop-blur-md flex items-center justify-center p-gutter-lg">
-    <form id="form-edit-report" class="w-full max-w-[358px] rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-      <h2 class="font-headline text-headline-md text-on-surface">Session Details</h2>
-      <label class="flex flex-col gap-gutter-xs">
-        <span class="font-label text-label-sm text-on-surface-variant">VIN</span>
-        <input id="edit-vin" type="text" class="min-h-[48px] rounded-md bg-surface-container-high border border-outline-variant px-gutter-md font-mono text-body-sm text-on-surface" />
-      </label>
-      <label class="flex flex-col gap-gutter-xs">
-        <span class="font-label text-label-sm text-on-surface-variant">Registration No</span>
-        <input id="edit-reg" type="text" class="min-h-[48px] rounded-md bg-surface-container-high border border-outline-variant px-gutter-md font-mono text-body-sm text-on-surface" />
-      </label>
-      <div class="grid grid-cols-2 gap-gutter-sm">
-        <label class="flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-sm text-on-surface-variant">Bay</span>
-          <input id="edit-bay" type="text" class="min-h-[48px] rounded-md bg-surface-container-high border border-outline-variant px-gutter-md font-body text-body-sm text-on-surface" />
-        </label>
-        <label class="flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-sm text-on-surface-variant">Technician</span>
-          <input id="edit-tech" type="text" class="min-h-[48px] rounded-md bg-surface-container-high border border-outline-variant px-gutter-md font-body text-body-sm text-on-surface" />
-        </label>
-      </div>
-      <div class="flex gap-gutter-sm pt-gutter-xs">
-        <button id="btn-cancel-edit-report" type="button" class="flex-1 min-h-[48px] rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-lg">Cancel</button>
-        <button type="submit" class="flex-1 min-h-[48px] rounded-md bg-emerald text-on-emerald font-label text-label-lg">Save</button>
-      </div>
-    </form>
-  </div>
-
-  <!-- Backend Server URL Modal (for Vercel / Remote Static Hosting) -->
-  <div id="modal-backend-url" class="hidden fixed inset-0 z-50 bg-surface/85 backdrop-blur-md flex items-center justify-center p-gutter-lg">
-    <form id="form-backend-url" class="w-full max-w-[358px] rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-      <h2 class="font-headline text-headline-md text-on-surface">Backend Server URL</h2>
-      <p class="font-body text-body-sm text-on-surface-variant">Enter the running KnightAngle backend URL (e.g. http://localhost:8000 on this PC, a Cloudflare Tunnel URL, or your AWS backend).</p>
-      <label class="flex flex-col gap-gutter-xs">
-        <span class="font-label text-label-sm text-on-surface-variant">Server URL</span>
-        <input id="input-backend-url" type="url" placeholder="http://localhost:8000" required class="min-h-[48px] rounded-md bg-surface-container-high border border-outline-variant px-gutter-md font-mono text-body-sm text-on-surface" />
-      </label>
-      <div class="flex gap-gutter-sm pt-gutter-xs">
-        <button id="btn-cancel-backend-url" type="button" class="flex-1 min-h-[48px] rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-lg">Cancel</button>
-        <button type="submit" class="flex-1 min-h-[48px] rounded-md bg-emerald text-on-emerald font-label text-label-lg">Connect</button>
-      </div>
-    </form>
-  </div>
-
-  <script src="/static/app.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

@@ -1,7 +1,9 @@
 {
   "version": 2,
   "rewrites": [
-    { "source": "/static/(.*)", "destination": "/dashboard/frontend/$1" },
+    { "source": "/assets/(.*)", "destination": "/dashboard/frontend/assets/$1" },
+    { "source": "/styles.css", "destination": "/dashboard/frontend/styles.css" },
+    { "source": "/app.js", "destination": "/dashboard/frontend/app.js" },
     { "source": "/", "destination": "/dashboard/frontend/index.html" }
   ]
 }

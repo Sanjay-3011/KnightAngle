@@ -1,0 +1,370 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4. Calibration Report — KnightAngle Front ADAS Camera Calibration</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF6FF',
+        'on-primary-container': '#1E40AF',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F1F5F9',
+        'on-secondary-container': '#172B4D',
+        'navy': '#172B4D',
+        'on-navy': '#FFFFFF',
+        'background': '#F5F7FA',
+        'on-background': '#172B4D',
+        'surface': '#FFFFFF',
+        'on-surface': '#172B4D',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#16A36A',
+        'on-success': '#042F1E',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#D99A21',
+        'on-warning': '#172B4D',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#78350F',
+        'error': '#DC4444',
+        'on-error': '#0F0F0F',
+        'error-container': '#FEF2F2',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'panel-toggle': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-toggle': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-toggle': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+      .print-sheet { border: none !important; box-shadow: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- TOP HEADER -->
+  <header class="no-print h-[60px] bg-surface border-b border-outline-variant px-gutter-lg flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded bg-navy flex items-center justify-center text-on-navy">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">center_focus_strong</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-on-surface tracking-tight leading-none" data-design-text-token="title-md">KNIGHTANGLE</span>
+          <span class="font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Precision Calibration</span>
+        </div>
+      </div>
+      <div class="h-6 w-px bg-outline-variant" aria-hidden="true"></div>
+      <span class="font-headline text-label-lg text-on-surface" data-design-text-token="label-lg">Front ADAS Camera Calibration</span>
+    </div>
+
+    <div class="flex items-center gap-gutter-sm">
+      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md">
+        <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+        <span data-design-text-token="label-md">ADAS Module: Connected</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- BODY SHELL -->
+  <div class="flex-1 flex min-h-0">
+    <!-- LEFT SIDEBAR -->
+    <aside class="no-print w-[272px] shrink-0 bg-surface border-r border-outline-variant p-gutter-md flex flex-col justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-md">
+        <div class="px-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Calibration Workflow</span>
+        </div>
+        <nav aria-label="Calibration stages" class="flex flex-col gap-gutter-xs">
+          <a href="../01-vehicle-selection/VehicleSelection.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded hover:bg-surface-container-low text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md text-success shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Vehicle Selection</span>
+          </a>
+          <a href="../02-module-positioning/ModulePositioning.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded hover:bg-surface-container-low text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md text-success shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Module Positioning</span>
+          </a>
+          <a href="../08-final-calibration/FinalCalibration.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded hover:bg-surface-container-low text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md text-success shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">ADAS Calibration</span>
+          </a>
+          <a href="../09-calibration-report/CalibrationReport.html" aria-current="step" class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded bg-primary-container border border-primary text-on-primary-container">
+            <span class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md shrink-0" data-design-text-token="label-md">4</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Calibration Report</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-outline-variant flex flex-col gap-gutter-sm">
+        <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">ACTIVE SESSION</span>
+          <span class="font-label text-label-md text-on-surface" id="sidebar-vehicle-label" data-design-text-token="label-md">Tata Motors Nexon (2024)</span>
+        </div>
+        <a href="../01-vehicle-selection/VehicleSelection.html" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2 rounded border border-outline-variant bg-surface text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">restart_alt</span>
+          <span data-design-text-token="label-md">Start New Calibration</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 bg-background p-gutter-lg">
+      <div class="max-w-4xl mx-auto flex flex-col gap-gutter-md">
+
+        <!-- Action Bar -->
+        <div class="no-print flex items-center justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Calibration Diagnostic Report</h1>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Formatted for service bay records and printable PDF export.</p>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button onclick="window.print()" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 rounded bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">print</span>
+              <span>Print Report</span>
+            </button>
+            <button onclick="window.print()" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-navy">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">picture_as_pdf</span>
+              <span>Download PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PRINTABLE REPORT DOCUMENT (Matches Uploaded Reference Layout) -->
+        <article class="print-sheet bg-surface border border-outline-variant rounded-md p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+
+          <!-- Top-right status tag + Main Report Title -->
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex justify-end">
+              <span class="font-body text-body-sm text-on-surface-variant">Post-Calibration Diagnostic</span>
+            </div>
+            <h2 class="font-headline text-headline-lg text-on-surface italic">Vehicle Diagnostic Report</h2>
+          </div>
+
+          <!-- Dark Banner Bar (Matching Reference) -->
+          <div class="bg-navy text-on-navy px-gutter-md py-2 flex items-center justify-between">
+            <span class="font-mono text-mono-sm">Report ID: KA-2026-1217-0048</span>
+            <span class="font-body text-body-sm">The Report is created by <strong class="font-headline">KNIGHTANGLE</strong></span>
+          </div>
+
+          <!-- A. REPORT IDENTIFICATION -->
+          <section class="flex flex-col gap-gutter-sm">
+            <div class="bg-surface-container py-2 px-gutter-md text-center font-headline text-title-md text-on-surface">
+              A. Report Identification &amp; Service Centre
+            </div>
+            <div class="grid grid-cols-2 gap-x-gutter-lg gap-y-1.5 px-gutter-sm font-body text-body-sm">
+              <div><strong>Service Centre:</strong> KnightAngle Calibration Bay 01</div>
+              <div><strong>Technician:</strong> R. Sharma (ID: TECH-104)</div>
+              <div><strong>Date &amp; Time:</strong> 2026-12-17 06:15 PST</div>
+              <div><strong>Calibration Type:</strong> Front ADAS Camera (Static Target)</div>
+              <div><strong>Workstation S/N:</strong> KA-RPI5-008492</div>
+              <div><strong>Data Source Mode:</strong> Demo / Simulated Sensors</div>
+            </div>
+          </section>
+
+          <!-- B. VEHICLE AND MODULE DETAILS -->
+          <section class="flex flex-col gap-gutter-sm">
+            <div class="bg-surface-container py-2 px-gutter-md text-center font-headline text-title-md text-on-surface">
+              B. Vehicle and Module Details
+            </div>
+            <div class="grid grid-cols-2 gap-x-gutter-lg gap-y-1.5 px-gutter-sm font-body text-body-sm">
+              <div><strong>Manufacturer:</strong> <span id="r-mfg">Tata Motors</span></div>
+              <div><strong>Model &amp; Year:</strong> <span id="r-model">Nexon (2024)</span></div>
+              <div><strong>VIN:</strong> <span id="r-vin" class="font-mono text-mono-sm">MAT627165R1A04821</span></div>
+              <div><strong>Front ADAS Camera:</strong> <span id="r-cam">Front Monocular (Mando)</span></div>
+              <div><strong>Raspberry Pi Status:</strong> Online (Nominal)</div>
+              <div><strong>Reference Camera:</strong> Connected (1280×720)</div>
+              <div><strong>IMU-1 / IMU-2 Status:</strong> Connected · 200 Hz</div>
+              <div><strong>Diagnostic Interface:</strong> Modular Adapter (Unlinked)</div>
+            </div>
+          </section>
+
+          <!-- C. INITIAL SENSOR ASSESSMENT -->
+          <section class="flex flex-col gap-gutter-sm">
+            <div class="bg-surface-container py-2 px-gutter-md text-center font-headline text-title-md text-on-surface">
+              C. Initial Sensor Assessment (Dual-IMU B1 Isolation)
+            </div>
+            <div class="border border-outline-variant rounded overflow-hidden">
+              <table class="w-full text-left border-collapse font-body text-body-sm">
+                <thead class="bg-surface-container-low border-b border-outline-variant">
+                  <tr>
+                    <th class="px-gutter-md py-2 font-label text-label-md">Parameter</th>
+                    <th class="px-gutter-md py-2 font-label text-label-md">Value</th>
+                    <th class="px-gutter-md py-2 font-label text-label-md">Data Source</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">
+                  <tr>
+                    <td class="px-gutter-md py-2">IMU-1 / IMU-2 Health</td>
+                    <td class="px-gutter-md py-2 font-label text-on-success-container">Nominal</td>
+                    <td class="px-gutter-md py-2 text-on-surface-variant">Demo Sensor Stream</td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-md py-2">Isolated B1 Mounting Error (Pitch / Roll)</td>
+                    <td class="px-gutter-md py-2 font-mono text-mono-sm tabular-nums">-1.42° / +0.88°</td>
+                    <td class="px-gutter-md py-2 text-on-surface-variant">Calculated (inv(R_veh) × R_rig)</td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-md py-2">Inverse Rotation Transformation</td>
+                    <td class="px-gutter-md py-2 font-label text-on-success-container">Applied to Virtual Camera</td>
+                    <td class="px-gutter-md py-2 text-on-surface-variant">Calculated</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- D. ENVIRONMENTAL GEOMETRY ASSESSMENT -->
+          <section class="flex flex-col gap-gutter-sm">
+            <div class="bg-surface-container py-2 px-gutter-md text-center font-headline text-title-md text-on-surface">
+              D. Environmental Geometry Assessment (Error A)
+            </div>
+            <div class="border border-outline-variant rounded overflow-hidden">
+              <table class="w-full text-left border-collapse font-body text-body-sm">
+                <tbody class="divide-y divide-outline-variant">
+                  <tr>
+                    <td class="px-gutter-md py-2 w-1/2">ChArUco Detection &amp; Feature Matching</td>
+                    <td class="px-gutter-md py-2 font-mono text-mono-sm tabular-nums">17/17 Markers · 24/24 Corners</td>
+                    <td class="px-gutter-md py-2 text-on-surface-variant">Demo Vision Frame</td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-md py-2">Reprojection Error / Confidence</td>
+                    <td class="px-gutter-md py-2 font-mono text-mono-sm tabular-nums">0.34 px · 98.4%</td>
+                    <td class="px-gutter-md py-2 text-on-surface-variant">Calculated</td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-md py-2">Estimated Environmental Error A</td>
+                    <td class="px-gutter-md py-2 font-mono text-mono-sm tabular-nums">Yaw +2.35°, Pitch -0.94°, Roll +0.31°</td>
+                    <td class="px-gutter-md py-2 text-on-surface-variant">Calculated</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- E. OEM IMAGE CORRECTION & F. FINAL ADAS CALIBRATION -->
+          <section class="flex flex-col gap-gutter-sm">
+            <div class="bg-surface-container py-2 px-gutter-md text-center font-headline text-title-md text-on-surface">
+              E. OEM Image Correction &amp; F. Final ADAS Calibration
+            </div>
+            <div class="border border-outline-variant rounded overflow-hidden">
+              <table class="w-full text-left border-collapse font-body text-body-sm">
+                <tbody class="divide-y divide-outline-variant">
+                  <tr>
+                    <td class="px-gutter-md py-2 w-1/2">Selected OEM Calibration Image</td>
+                    <td class="px-gutter-md py-2 font-mono text-mono-sm">KA_OEM_NEXON_2024.png</td>
+                    <td class="px-gutter-md py-2 font-label text-on-success-container">Inverse-Warped</td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-md py-2">OEM Diagnostic Routine Status</td>
+                    <td class="px-gutter-md py-2 font-label text-on-warning-container">Awaiting OEM Diagnostic Integration</td>
+                    <td class="px-gutter-md py-2 text-on-surface-variant">No ECU Connected</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- G. FINAL SUMMARY & SIGN-OFF -->
+          <section class="flex flex-col gap-gutter-sm">
+            <div class="bg-surface-container py-2 px-gutter-md text-center font-headline text-title-md text-on-surface">
+              G. Final Summary &amp; Technician Sign-Off
+            </div>
+            <div class="p-gutter-md rounded bg-surface-container-low border border-outline-variant font-body text-body-sm flex flex-col gap-gutter-xs">
+              <div><strong>Overall Pipeline Status:</strong> Geometric &amp; Optical Target Compensation Complete (Stages 1–7 Verified).</div>
+              <div><strong>Remarks:</strong> OEM ECU write confirmation pending physical OBD-II/DoIP diagnostic adapter connection.</div>
+            </div>
+            <div class="grid grid-cols-2 gap-gutter-xl pt-gutter-lg px-gutter-sm font-body text-body-sm">
+              <div class="border-t border-outline pt-2">Technician Signature: ___________________________</div>
+              <div class="border-t border-outline pt-2">Date / Bay Stamp: ___________________________</div>
+            </div>
+          </section>
+
+        </article>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      try {
+        const saved = JSON.parse(localStorage.getItem("ka_selected_vehicle") || "null");
+        if (saved && saved.manufacturer) {
+          document.getElementById("sidebar-vehicle-label").textContent = `${saved.manufacturer} ${saved.model} (${saved.year})`;
+          document.getElementById("r-mfg").textContent = saved.manufacturer;
+          document.getElementById("r-model").textContent = `${saved.model} (${saved.year})`;
+          document.getElementById("r-cam").textContent = saved.cameraType || "Front Monocular";
+          if (saved.vin) document.getElementById("r-vin").textContent = saved.vin;
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,480 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1. Vehicle Selection — KnightAngle Front ADAS Camera Calibration</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF6FF',
+        'on-primary-container': '#1E40AF',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F1F5F9',
+        'on-secondary-container': '#172B4D',
+        'navy': '#172B4D',
+        'on-navy': '#FFFFFF',
+        'background': '#F5F7FA',
+        'on-background': '#172B4D',
+        'surface': '#FFFFFF',
+        'on-surface': '#172B4D',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#16A36A',
+        'on-success': '#042F1E',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#D99A21',
+        'on-warning': '#172B4D',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#78350F',
+        'error': '#DC4444',
+        'on-error': '#0F0F0F',
+        'error-container': '#FEF2F2',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'panel-toggle': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-toggle': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-toggle': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- TOP HEADER -->
+  <header class="h-[60px] bg-surface border-b border-outline-variant px-gutter-lg flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded bg-navy flex items-center justify-center text-on-navy">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">center_focus_strong</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-on-surface tracking-tight leading-none" data-design-text-token="title-md">KNIGHTANGLE</span>
+          <span class="font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Precision Calibration</span>
+        </div>
+      </div>
+      <div class="h-6 w-px bg-outline-variant" aria-hidden="true"></div>
+      <span class="font-headline text-label-lg text-on-surface" data-design-text-token="label-lg">Front ADAS Camera Calibration</span>
+    </div>
+
+    <div class="flex items-center gap-gutter-sm">
+      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md">
+        <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+        <span data-design-text-token="label-md">ADAS Module: Connected</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- BODY SHELL -->
+  <div class="flex-1 flex min-h-0">
+    <!-- LEFT SIDEBAR -->
+    <aside class="w-[272px] shrink-0 bg-surface border-r border-outline-variant p-gutter-md flex flex-col justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-md">
+        <div class="px-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Calibration Workflow</span>
+        </div>
+        <nav aria-label="Calibration stages" class="flex flex-col gap-gutter-xs">
+          <!-- Stage 1: Current -->
+          <a href="../01-vehicle-selection/VehicleSelection.html" aria-current="step" class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded bg-primary-container border border-primary text-on-primary-container">
+            <span class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md shrink-0" data-design-text-token="label-md">1</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Vehicle Selection</span>
+          </a>
+          <!-- Upcoming Stages -->
+          <div class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded text-on-surface-variant bg-surface-container-low cursor-not-allowed">
+            <span class="w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center font-label text-label-md shrink-0" data-design-text-token="label-md">2</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Module Positioning</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded text-on-surface-variant bg-surface-container-low cursor-not-allowed">
+            <span class="w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center font-label text-label-md shrink-0" data-design-text-token="label-md">3</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">ADAS Calibration</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded text-on-surface-variant bg-surface-container-low cursor-not-allowed">
+            <span class="w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center font-label text-label-md shrink-0" data-design-text-token="label-md">4</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Calibration Report</span>
+          </div>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-outline-variant flex flex-col gap-gutter-sm">
+        <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">ACTIVE SESSION</span>
+          <span class="font-label text-label-md text-on-surface" id="sidebar-vehicle-label" data-design-text-token="label-md">Tata Nexon (2024)</span>
+        </div>
+        <button type="button" id="restart-btn" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2 rounded border border-outline-variant bg-surface text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">restart_alt</span>
+          <span data-design-text-token="label-md">Restart Procedure</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 bg-background p-gutter-lg">
+      <div class="max-w-5xl mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Stage Header -->
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="px-gutter-sm py-0.5 rounded bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">STAGE 1 OF 4</span>
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Vehicle Profile &amp; OEM Target Binding</span>
+            </div>
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Select Vehicle Profile</h1>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Select the vehicle for which the front ADAS camera calibration is being performed.
+            </p>
+          </div>
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md shrink-0">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">directions_car</span>
+            <span data-design-text-token="label-md" id="header-stage-status">Profile Selected</span>
+          </span>
+        </div>
+
+        <!-- Two-Column Selection & Summary Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Left: Searchable Vehicle Profiles & Parameter Selectors (7 cols) -->
+          <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-7 bg-surface border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Vehicle Profile Directory</h2>
+              <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">4 Profiles Configured</span>
+            </header>
+
+            <!-- Search Bar -->
+            <div class="relative">
+              <span class="material-symbols-outlined text-headline-md text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+              <input type="search" id="vehicle-search" placeholder="Search manufacturer, model, year, or OEM profile..." class="w-full pl-10 pr-gutter-md py-2.5 rounded border border-outline-variant bg-surface-container-low text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+
+            <!-- Selectable Profile List -->
+            <div id="vehicle-list" class="flex flex-col gap-gutter-sm" role="radiogroup" aria-label="Configured vehicle profiles">
+              <!-- Populated & interactive via JS -->
+            </div>
+
+            <!-- Configurable Vehicle Profile Fields -->
+            <div class="pt-gutter-md border-t border-outline-variant grid grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="field-manufacturer" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Manufacturer</label>
+                <input id="field-manufacturer" type="text" readonly value="Tata Motors" class="px-gutter-sm py-2 rounded border border-outline-variant bg-surface-container-low font-body text-body-sm text-on-surface">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="field-model" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Model &amp; Year</label>
+                <input id="field-model" type="text" readonly value="Nexon (2024)" class="px-gutter-sm py-2 rounded border border-outline-variant bg-surface-container-low font-body text-body-sm text-on-surface">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="field-variant" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Vehicle Variant</label>
+                <input id="field-variant" type="text" readonly value="Fearless+ S (ADAS Pack)" class="px-gutter-sm py-2 rounded border border-outline-variant bg-surface-container-low font-body text-body-sm text-on-surface">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="field-vin" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">VIN (Optional for Report)</label>
+                <input id="field-vin" type="text" placeholder="e.g. MAT627165R1A04821" value="MAT627165R1A04821" class="px-gutter-sm py-2 rounded border border-outline-variant bg-surface font-mono text-mono-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              </div>
+            </div>
+          </section>
+
+          <!-- Right: Selected Vehicle Summary & OEM Image Binding (5 cols) -->
+          <section data-component-id="card-action" data-component-type="card" data-component-variant="action" class="lg:col-span-5 bg-surface border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex flex-col gap-gutter-xs pb-gutter-sm border-b border-outline-variant">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Profile Summary</span>
+              <h2 id="summary-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Tata Nexon — 2024</h2>
+            </header>
+
+            <dl class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm py-1.5 border-b border-outline-variant">
+                <dt class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Vehicle Identification</dt>
+                <dd id="summary-id" class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">TATA-NEXON-2024-IN</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm py-1.5 border-b border-outline-variant">
+                <dt class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">ADAS Camera Type</dt>
+                <dd id="summary-camera" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Front Monocular (Mando)</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm py-1.5 border-b border-outline-variant">
+                <dt class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Camera Position</dt>
+                <dd id="summary-position" class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Upper Center Windshield</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm py-1.5 border-b border-outline-variant">
+                <dt class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">OEM Calibration Profile</dt>
+                <dd id="summary-procedure" class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">STATIC-KA-NX24</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm py-1.5">
+                <dt class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Stored OEM Target Image</dt>
+                <dd id="summary-oem-status">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">
+                    <span class="material-symbols-outlined text-body-sm" aria-hidden="true">verified</span>
+                    Verified on Pi
+                  </span>
+                </dd>
+              </div>
+            </dl>
+
+            <!-- Required Calibration Info -->
+            <div id="oem-info-box" class="p-gutter-md rounded bg-primary-container border border-outline-variant flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-xs text-on-primary-container">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">info</span>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Required Calibration Information</span>
+              </div>
+              <p id="summary-requirements" class="font-body text-body-sm text-on-primary-container" data-design-text-token="body-sm">
+                Vehicle on level bay floor, steering wheel centered, ignition ON (engine OFF). Target image KA_OEM_NEXON_2024.png bound exclusively to this profile.
+              </p>
+            </div>
+
+            <!-- Missing OEM Warning (shown only if a profile lacks an OEM image) -->
+            <div id="oem-missing-alert" hidden class="p-gutter-md rounded bg-error-container border border-outline-variant text-on-error-container flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">error</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md" data-design-text-token="label-md">OEM Calibration Image Missing</span>
+                <span class="font-body text-body-sm" data-design-text-token="body-sm">No vehicle-specific OEM target image is stored for this profile. KnightAngle will not substitute another vehicle&#39;s target.</span>
+              </div>
+            </div>
+
+            <footer class="pt-gutter-md border-t border-outline-variant flex flex-col gap-gutter-sm">
+              <button id="confirm-vehicle-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-navy transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="label-lg">CONFIRM VEHICLE &amp; CONTINUE</span>
+              </button>
+            </footer>
+          </section>
+
+        </div>
+
+        <!-- Confirmation Summary Banner (revealed on confirm before transition) -->
+        <div id="vehicle-confirmed-banner" hidden role="alert" class="p-gutter-md rounded-md bg-success-container border border-outline-variant text-on-success-container flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">check_circle</span>
+            <div class="flex flex-col">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">VEHICLE PROFILE CONFIRMED</span>
+              <span id="confirmed-summary-text" class="font-body text-body-sm" data-design-text-token="body-sm">Proceeding to Stage 2: Module Positioning...</span>
+            </div>
+          </div>
+          <a href="../02-module-positioning/ModulePositioning.html" class="px-gutter-md py-2 rounded bg-navy text-on-navy font-label text-label-md" data-design-text-token="label-md">Go to Stage 2</a>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const PROFILES = [
+        {
+          id: "TATA-NEXON-2024-IN",
+          manufacturer: "Tata Motors",
+          model: "Nexon",
+          year: 2024,
+          variant: "Fearless+ S (ADAS Pack)",
+          cameraType: "Front Monocular (Mando)",
+          cameraPosition: "Upper Center Windshield",
+          procedure: "STATIC-KA-NX24",
+          oemImageFile: "KA_OEM_NEXON_2024.png",
+          oemImageAvailable: true,
+          requirements: "Vehicle on level bay floor, steering wheel centered, ignition ON (engine OFF). Target image KA_OEM_NEXON_2024.png bound exclusively to this profile."
+        },
+        {
+          id: "TATA-SAFARI-2024-IN",
+          manufacturer: "Tata Motors",
+          model: "Safari",
+          year: 2024,
+          variant: "Accomplished+ Dark",
+          cameraType: "Front Monocular (Bosch MPC3)",
+          cameraPosition: "Upper Center Windshield",
+          procedure: "STATIC-KA-SF24",
+          oemImageFile: "KA_OEM_SAFARI_2024.png",
+          oemImageAvailable: true,
+          requirements: "Verify ride height and tire pressure (33 PSI). Target image KA_OEM_SAFARI_2024.png bound exclusively to this profile."
+        },
+        {
+          id: "MAHINDRA-XUV700-2024-IN",
+          manufacturer: "Mahindra",
+          model: "XUV700",
+          year: 2024,
+          variant: "AX7 Luxury Pack",
+          cameraType: "Front Smart Camera (Mobileye)",
+          cameraPosition: "Upper Center Windshield",
+          procedure: "STATIC-KA-XUV7",
+          oemImageFile: "KA_OEM_XUV700_2024.png",
+          oemImageAvailable: true,
+          requirements: "Ensure windshield glass is clean in camera zone. Target image KA_OEM_XUV700_2024.png bound exclusively to this profile."
+        },
+        {
+          id: "HYUNDAI-CRETA-2024-IN",
+          manufacturer: "Hyundai",
+          model: "Creta",
+          year: 2024,
+          variant: "SX(O) SmartSense",
+          cameraType: "Front View Camera (Hyundai Mobis)",
+          cameraPosition: "Upper Center Windshield",
+          procedure: "STATIC-KA-CR24",
+          oemImageFile: null,
+          oemImageAvailable: false,
+          requirements: "OEM target image not yet loaded on Raspberry Pi storage."
+        }
+      ];
+
+      let selectedId = PROFILES[0].id;
+      const listEl = document.getElementById("vehicle-list");
+      const searchEl = document.getElementById("vehicle-search");
+      const confirmBtn = document.getElementById("confirm-vehicle-btn");
+
+      function renderList(filterText) {
+        const q = (filterText || "").toLowerCase().trim();
+        const filtered = PROFILES.filter(p =>
+          (`${p.manufacturer} ${p.model} ${p.year} ${p.variant} ${p.cameraType} ${p.procedure}`).toLowerCase().includes(q)
+        );
+        listEl.innerHTML = "";
+        filtered.forEach(p => {
+          const isSelected = p.id === selectedId;
+          const card = document.createElement("button");
+          card.type = "button";
+          card.setAttribute("role", "radio");
+          card.setAttribute("aria-checked", isSelected ? "true" : "false");
+          card.className = isSelected
+            ? "w-full text-left p-gutter-md rounded-md border-2 border-primary bg-primary-container flex items-center justify-between gap-gutter-md transition-colors duration-state-change"
+            : "w-full text-left p-gutter-md rounded-md border border-outline-variant bg-surface hover:bg-surface-container-low flex items-center justify-between gap-gutter-md transition-colors duration-state-change";
+
+          card.innerHTML = `
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-headline text-title-md text-on-surface">${p.manufacturer} ${p.model} — ${p.year}</span>
+                ${p.id === "TATA-NEXON-2024-IN" ? '<span class="px-2 py-0.5 rounded bg-surface border border-outline-variant font-label text-label-sm text-on-surface">Demo Default</span>' : ''}
+              </div>
+              <span class="font-body text-body-sm text-on-surface-variant">${p.cameraType} · ${p.variant}</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <span class="px-2 py-0.5 rounded-full font-label text-label-sm ${p.oemImageAvailable ? 'bg-success-container text-on-success-container' : 'bg-error-container text-on-error-container'}">
+                ${p.oemImageAvailable ? 'OEM Target Ready' : 'Target Missing'}
+              </span>
+              <span class="material-symbols-outlined text-headline-md ${isSelected ? 'text-primary' : 'text-on-surface-variant'}">
+                ${isSelected ? 'radio_button_checked' : 'radio_button_unchecked'}
+              </span>
+            </div>
+          `;
+          card.addEventListener("click", () => {
+            selectedId = p.id;
+            renderList(searchEl.value);
+            updateSummary(p);
+          });
+          listEl.appendChild(card);
+        });
+      }
+
+      function updateSummary(p) {
+        document.getElementById("field-manufacturer").value = p.manufacturer;
+        document.getElementById("field-model").value = `${p.model} (${p.year})`;
+        document.getElementById("field-variant").value = p.variant;
+        document.getElementById("summary-title").textContent = `${p.manufacturer} ${p.model} — ${p.year}`;
+        document.getElementById("summary-id").textContent = p.id;
+        document.getElementById("summary-camera").textContent = p.cameraType;
+        document.getElementById("summary-position").textContent = p.cameraPosition;
+        document.getElementById("summary-procedure").textContent = p.procedure;
+        document.getElementById("summary-requirements").textContent = p.requirements;
+        document.getElementById("sidebar-vehicle-label").textContent = `${p.manufacturer} ${p.model} (${p.year})`;
+
+        const oemStatusEl = document.getElementById("summary-oem-status");
+        const missingAlert = document.getElementById("oem-missing-alert");
+        const infoBox = document.getElementById("oem-info-box");
+
+        if (p.oemImageAvailable) {
+          oemStatusEl.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">verified</span>Verified (${p.oemImageFile})</span>`;
+          missingAlert.hidden = true;
+          infoBox.hidden = false;
+          confirmBtn.disabled = false;
+        } else {
+          oemStatusEl.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">error</span>Missing on Pi</span>`;
+          missingAlert.hidden = false;
+          infoBox.hidden = true;
+          confirmBtn.disabled = true;
+        }
+      }
+
+      searchEl.addEventListener("input", (e) => renderList(e.target.value));
+
+      confirmBtn.addEventListener("click", () => {
+        const p = PROFILES.find(x => x.id === selectedId);
+        if (!p || !p.oemImageAvailable) return;
+        try {
+          localStorage.setItem("ka_selected_vehicle", JSON.stringify({
+            ...p,
+            vin: document.getElementById("field-vin").value.trim()
+          }));
+          localStorage.setItem("ka_stage_1_done", "true");
+        } catch (err) {}
+        const banner = document.getElementById("vehicle-confirmed-banner");
+        document.getElementById("confirmed-summary-text").textContent =
+          `${p.manufacturer} ${p.model} (${p.year}) — ${p.cameraType} confirmed. Moving to Stage 2: Module Positioning.`;
+        banner.hidden = false;
+        setTimeout(() => {
+          window.location.href = "../02-module-positioning/ModulePositioning.html";
+        }, 650);
+      });
+
+      document.getElementById("restart-btn").addEventListener("click", () => {
+        try { localStorage.clear(); } catch (err) {}
+        window.location.reload();
+      });
+
+      renderList("");
+      updateSummary(PROFILES[0]);
+    })();
+  </script>
+
+
+</body></html>

@@ -17,7 +17,6 @@ Features:
 """
 
 import argparse
-import os
 import sys
 import time
 import cv2
@@ -30,7 +29,6 @@ from calibration_engine import (
     calibrate_adas_camera, estimate_error_a_from_corners
 )
 from phone_bridge import start_phone_bridge_server, latest_imu_data
-from dashboard.backend.sim_uplink import SimUplinkClient
 
 
 def setup_tv_rig_in_scene(sim, sensor_h, screen_h):
@@ -458,7 +456,6 @@ def _synthesize_camera_view(target_img, K_cam, tilt_pitch_deg, tilt_roll_deg, ou
 
 def main():
     parser = argparse.ArgumentParser(description="KnightAngle ADAS Calibration Simulation Runner")
-    parser.add_argument("--backend", default=None, help="Dashboard backend WebSocket URL (default: ws://localhost:8000/ws/module)")
     parser.add_argument("--synthetic", action="store_true", help="Run full optical & Dual-IMU simulation in OpenCV without CoppeliaSim")
     parser.add_argument("--no-gui", action="store_true", help="Run headless without OpenCV desktop window")
     args = parser.parse_args()
@@ -545,15 +542,9 @@ def main():
     detectors, is_modern_api = get_aruco_detectors()
 
     # Track dynamic floor incline angles (Error A)
-    # OEM compensation starts OFF by default; turned ON only when Calibration starts in dashboard or 'V' key is pressed in GUI.
     platform_pitch = 0.0
     platform_roll = 0.0
-    compensation_enabled = False
-    warp_preview_active = False
-
-    # 6. Connect Simulation Uplink to Dashboard Backend (now that simulation is active!)
-    uplink = SimUplinkClient(backend_url=args.backend)
-    uplink.start()
+    compensation_enabled = True
 
     window_name = "KnightAngle - Calibration Command Center"
     if not args.no_gui:
@@ -563,7 +554,7 @@ def main():
     print("\n[KnightAngle] Live pipeline running.", flush=True)
     print("[KnightAngle] Use W/S for Pitch, A/D for Roll, R to Reset, B to perturb B1, Q to Exit.", flush=True)
     print("[KnightAngle] Press 'V' to toggle between Compensated and Uncompensated (A/B Test).", flush=True)
-    print("[KnightAngle] Or control directly from the KnightAngle Technician Dashboard!\n", flush=True)
+    print("[KnightAngle] Or tilt your connected smartphone in real time!\n", flush=True)
 
     frame_count = 0
     start_time = time.time()
@@ -571,44 +562,7 @@ def main():
 
     try:
         while True:
-            # 0a. Handle Commands from Technician Dashboard
-            for cmd in uplink.pop_commands():
-                action = cmd.get("action")
-                if action == "select_vehicle":
-                    v = cmd.get("vehicle") or {}
-                    new_dist = float(v.get("target_distance_m", cam_dist))
-                    if new_dist >= 0.5:
-                        cam_dist = new_dist
-                        warp_engine = HomographyWarpEngine(target_width=1200, target_height=720, distance_meters=cam_dist)
-                        print(f"[Dashboard] Vehicle profile -> {v.get('name')} ({cam_dist:.2f}m)", flush=True)
-                elif action == "tilt_delta":
-                    delta = float(cmd.get("delta_pitch", 0.0))
-                    platform_pitch = float(np.clip(platform_pitch + delta, -10.0, 10.0))
-                    print(f"[Dashboard] Floor tilt -> Pitch {platform_pitch:+.1f} deg | Roll {platform_roll:+.1f} deg", flush=True)
-                elif action == "set_floor_tilt":
-                    platform_pitch = float(np.clip(cmd.get("pitch", platform_pitch), -10.0, 10.0))
-                    if "roll" in cmd:
-                        platform_roll = float(np.clip(cmd.get("roll", platform_roll), -10.0, 10.0))
-                elif action == "set_compensation":
-                    compensation_enabled = bool(cmd.get("enabled", False))
-                    if not compensation_enabled:
-                        warp_preview_active = False
-                elif action == "reset_bay":
-                    compensation_enabled = False
-                    warp_preview_active = False
-                elif action == "start_scan":
-                    compensation_enabled = False
-                    warp_preview_active = False
-                    print("[Dashboard] Stage 01 Scan started", flush=True)
-                elif action == "auto_correct":
-                    warp_preview_active = True
-                    print("[Dashboard] Stage 02 Auto correct: H_A^-1 warp preview computed", flush=True)
-                elif action == "start_calibration":
-                    compensation_enabled = True
-                    warp_preview_active = True
-                    print("[Dashboard] Stage 03 OEM calibration routine started (V ON)", flush=True)
-
-            # 0b. Sync with Phone IMU Digital Twin if connected
+            # 0. Sync with Phone IMU Digital Twin if connected
             if latest_imu_data.get("connected", False):
                 if latest_imu_data.get("mode") == "floor":
                     platform_pitch = latest_imu_data["pitch"]
@@ -642,15 +596,9 @@ def main():
             # Math Engine Step 2: Inverse Homography Warping for Floor Slope A
             if compensation_enabled:
                 warped_target, H = warp_engine.warp_target(base_oem_target, pitch_deg=imu1[0], roll_deg=imu1[1])
-                smart_target_feed = warped_target
-            elif warp_preview_active:
-                warped_target = base_oem_target.copy()
-                H = np.eye(3)
-                smart_target_feed, _ = warp_engine.warp_target(base_oem_target, pitch_deg=imu1[0], roll_deg=imu1[1])
             else:
                 warped_target = base_oem_target.copy()
                 H = np.eye(3)
-                smart_target_feed = warped_target
 
             # Stream warped texture onto CoppeliaSim DisplayScreen in real time
             if sim is not None and screen_tex_id is not None:
@@ -743,34 +691,6 @@ def main():
                 calib_frame = uncomp_frame.copy()
                 adas_calib = calibrate_adas_camera(corners_u)
                 display_marker_ids = ids_u
-
-            annotated_calib_for_web = annotate_calib_hud(calib_frame, adas_calib, compensation_enabled=compensation_enabled)
-
-            # Stream telemetry & 3 simulation images to Technician Dashboard Backend
-            uplink.publish(
-                uncomp_frame=uncomp_frame,
-                warped_target=smart_target_feed,
-                calib_frame=annotated_calib_for_web,
-                telemetry={
-                    "imu1_pitch": float(imu1[0]),
-                    "imu1_roll": float(imu1[1]),
-                    "imu2_pitch": float(imu2[0]),
-                    "imu2_roll": float(imu2[1]),
-                    "mount_pitch": float(isolated_b1[0]),
-                    "mount_roll": float(isolated_b1[1]),
-                    "env_pitch": float(opt_pitch_a),
-                    "env_roll": float(opt_roll_a),
-                    "residual_pitch": float(adas_calib.get("b_adas_pitch", 0.0)) if adas_calib else 0.0,
-                    "residual_roll": float(adas_calib.get("b_adas_roll", 0.0)) if adas_calib else 0.0,
-                    "keystone_pct": float(adas_calib.get("keystone_pct", 0.0)) if adas_calib else 0.0,
-                    "floor_pitch": float(platform_pitch),
-                    "floor_roll": float(platform_roll),
-                    "compensation_enabled": bool(compensation_enabled),
-                    "marker_locked": display_marker_ids is not None,
-                    "fps": float(fps),
-                },
-                sensors={"imu1": True, "cam": bool(ref_cam_healthy), "imu2": True},
-            )
 
             # 7. Build and Display Interactive 3-Feed Presentation Dashboard (Desktop OpenCV)
             if not args.no_gui:
@@ -867,7 +787,6 @@ def main():
         print("[KnightAngle] Interrupted by user.", flush=True)
 
     finally:
-        uplink.stop()
         if sim is not None:
             print("[KnightAngle] Stopping simulation...", flush=True)
             try:

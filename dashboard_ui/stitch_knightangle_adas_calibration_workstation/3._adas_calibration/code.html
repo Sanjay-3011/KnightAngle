@@ -1,0 +1,451 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3. ADAS Calibration — KnightAngle Front ADAS Camera Calibration</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF6FF',
+        'on-primary-container': '#1E40AF',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F1F5F9',
+        'on-secondary-container': '#172B4D',
+        'navy': '#172B4D',
+        'on-navy': '#FFFFFF',
+        'background': '#F5F7FA',
+        'on-background': '#172B4D',
+        'surface': '#FFFFFF',
+        'on-surface': '#172B4D',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#16A36A',
+        'on-success': '#042F1E',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#D99A21',
+        'on-warning': '#172B4D',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#78350F',
+        'error': '#DC4444',
+        'on-error': '#0F0F0F',
+        'error-container': '#FEF2F2',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'panel-toggle': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-toggle': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-toggle': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- TOP HEADER -->
+  <header class="h-[60px] bg-surface border-b border-outline-variant px-gutter-lg flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded bg-navy flex items-center justify-center text-on-navy">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">center_focus_strong</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-on-surface tracking-tight leading-none" data-design-text-token="title-md">KNIGHTANGLE</span>
+          <span class="font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Precision Calibration</span>
+        </div>
+      </div>
+      <div class="h-6 w-px bg-outline-variant" aria-hidden="true"></div>
+      <span class="font-headline text-label-lg text-on-surface" data-design-text-token="label-lg">Front ADAS Camera Calibration</span>
+    </div>
+
+    <div class="flex items-center gap-gutter-sm">
+      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md">
+        <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+        <span data-design-text-token="label-md">ADAS Module: Connected</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- BODY SHELL -->
+  <div class="flex-1 flex min-h-0">
+    <!-- LEFT SIDEBAR -->
+    <aside class="w-[272px] shrink-0 bg-surface border-r border-outline-variant p-gutter-md flex flex-col justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-md">
+        <div class="px-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Calibration Workflow</span>
+        </div>
+        <nav aria-label="Calibration stages" class="flex flex-col gap-gutter-xs">
+          <a href="../01-vehicle-selection/VehicleSelection.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded hover:bg-surface-container-low text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md text-success shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Vehicle Selection</span>
+          </a>
+          <a href="../02-module-positioning/ModulePositioning.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded hover:bg-surface-container-low text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md text-success shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Module Positioning</span>
+          </a>
+          <a href="../08-final-calibration/FinalCalibration.html" aria-current="step" class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded bg-primary-container border border-primary text-on-primary-container">
+            <span class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md shrink-0" data-design-text-token="label-md">3</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">ADAS Calibration</span>
+          </a>
+          <div class="flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded text-on-surface-variant bg-surface-container-low cursor-not-allowed">
+            <span class="w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center font-label text-label-md shrink-0" data-design-text-token="label-md">4</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Calibration Report</span>
+          </div>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-outline-variant flex flex-col gap-gutter-sm">
+        <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">ACTIVE SESSION</span>
+          <span class="font-label text-label-md text-on-surface" id="sidebar-vehicle-label" data-design-text-token="label-md">Tata Motors Nexon (2024)</span>
+        </div>
+        <a href="../01-vehicle-selection/VehicleSelection.html" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2 rounded border border-outline-variant bg-surface text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">restart_alt</span>
+          <span data-design-text-token="label-md">Restart Procedure</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 bg-background p-gutter-lg">
+      <div class="max-w-5xl mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Stage Header -->
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="px-gutter-sm py-0.5 rounded bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">STAGE 3 OF 4</span>
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">OEM Target Warping &amp; Camera Calibration</span>
+            </div>
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Front Camera ADAS Calibration</h1>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Verify the inverse-warped OEM calibration target and start the vehicle-specific ADAS camera calibration procedure.
+            </p>
+          </div>
+          <span id="status-pill" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md shrink-0">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-md">Ready for Calibration</span>
+          </span>
+        </div>
+
+        <!-- Readiness & Start Card -->
+        <section id="oem-ready-card" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Calibration Readiness Summary</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant">
+              <div class="font-label text-label-sm text-on-surface-variant">Selected Vehicle Profile</div>
+              <div id="cal-vehicle" class="font-label text-label-md text-on-surface">Tata Motors Nexon (2024)</div>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant">
+              <div class="font-label text-label-sm text-on-surface-variant">OEM Calibration Procedure</div>
+              <div class="font-mono text-mono-sm text-on-surface">STATIC-KA-NX24</div>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant">
+              <div class="font-label text-label-sm text-on-surface-variant">OEM Target Warping</div>
+              <div id="warp-status-text" class="font-label text-label-md text-on-primary-container">Warped &amp; Ready</div>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant">
+              <div class="font-label text-label-sm text-on-surface-variant">B1 &amp; Error A Compensation</div>
+              <div class="font-label text-label-md text-on-success-container">Applied to Target</div>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant">
+              <div class="font-label text-label-sm text-on-surface-variant">Diagnostic Interface</div>
+              <div class="font-label text-label-md text-on-success-container">Ready</div>
+            </div>
+            <div class="p-gutter-sm rounded bg-surface-container-low border border-outline-variant">
+              <div class="font-label text-label-sm text-on-surface-variant">Target Verification</div>
+              <div id="target-verif-text" class="font-label text-label-md text-on-warning-container">Pending Pop-up Check</div>
+            </div>
+          </div>
+
+          <footer class="pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+            <button id="preview-warp-btn" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">compare</span>
+              <span>PREVIEW WARPED OEM IMAGE</span>
+            </button>
+
+            <button id="start-adas-btn" type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-navy transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">play_circle</span>
+              <span data-design-text-token="label-lg">START ADAS CALIBRATION</span>
+            </button>
+          </footer>
+        </section>
+
+        <!-- Routine Progress Card -->
+        <section id="oem-progress-card" hidden data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">OEM Calibration Routine Progress</h2>
+          <div id="oem-steps-list" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm"></div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- POP-UP MODAL 1: OEM IMAGE WARPING VERIFICATION -->
+  <div id="warp-modal" hidden role="dialog" aria-modal="true" aria-labelledby="warp-modal-title" class="fixed inset-0 z-50 bg-navy/50 flex items-center justify-center p-gutter-lg">
+    <div class="bg-surface border border-outline-variant rounded-md shadow-lg max-w-2xl w-full p-gutter-lg flex flex-col gap-gutter-md">
+      <header class="flex items-start justify-between gap-gutter-sm pb-gutter-sm border-b border-outline-variant">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">transform</span>
+          <h2 id="warp-modal-title" class="font-headline text-headline-md text-on-surface">OEM Image Inverse Warping Ready</h2>
+        </div>
+        <button id="close-warp-modal" type="button" aria-label="Close popup" class="text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <p class="font-body text-body-sm text-on-surface-variant">
+        The vehicle-specific OEM calibration image has been inverse-warped using Error A (+2.35° / -0.94°) and is displayed on the monitor.
+      </p>
+
+      <div class="grid grid-cols-2 gap-gutter-md">
+        <div class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface-variant">Original OEM Image</span>
+          <div class="bg-surface-container-low border border-outline-variant rounded p-2">
+            <svg viewBox="0 0 320 180" class="w-full h-auto bg-surface" aria-label="Original OEM target">
+              <circle cx="70" cy="90" r="30" fill="none" stroke="#172B4D" stroke-width="4"></circle>
+              <path d="M70,60 A30,30 0 0,1 100,90 L70,90 Z" fill="#172B4D"></path>
+              <circle cx="250" cy="90" r="30" fill="none" stroke="#172B4D" stroke-width="4"></circle>
+              <path d="M250,60 A30,30 0 0,1 280,90 L250,90 Z" fill="#172B4D"></path>
+              <line x1="160" y1="25" x2="160" y2="155" stroke="#172B4D" stroke-width="2" stroke-dasharray="4 4"></line>
+            </svg>
+          </div>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-primary-container">Inverse-Warped OEM Image</span>
+          <div class="bg-surface-container-low border border-primary rounded p-2">
+            <svg viewBox="0 0 320 180" class="w-full h-auto bg-surface" aria-label="Inverse-warped OEM target">
+              <g transform="translate(160,90) skewY(-1.8) scale(0.96, 0.98) translate(-160,-90)">
+                <rect x="12" y="12" width="296" height="156" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="4 3"></rect>
+                <circle cx="70" cy="90" r="30" fill="none" stroke="#172B4D" stroke-width="4"></circle>
+                <path d="M70,60 A30,30 0 0,1 100,90 L70,90 Z" fill="#172B4D"></path>
+                <circle cx="250" cy="90" r="30" fill="none" stroke="#172B4D" stroke-width="4"></circle>
+                <path d="M250,60 A30,30 0 0,1 280,90 L250,90 Z" fill="#172B4D"></path>
+                <line x1="160" y1="25" x2="160" y2="155" stroke="#172B4D" stroke-width="2" stroke-dasharray="4 4"></line>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <label class="flex items-start gap-gutter-sm p-gutter-md rounded bg-primary-container border border-outline-variant cursor-pointer">
+        <input id="warp-modal-checkbox" type="checkbox" class="mt-0.5 rounded border-outline text-primary focus:ring-primary">
+        <span class="font-label text-label-md text-on-surface">
+          I confirm that the corrected OEM calibration image is displayed correctly on the monitor.
+        </span>
+      </label>
+
+      <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+        <button id="cancel-warp-modal" type="button" class="px-gutter-md py-2.5 rounded bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low">
+          Cancel
+        </button>
+        <button id="confirm-warp-modal-btn" disabled type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-navy disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:cursor-not-allowed">
+          <span>CONFIRM &amp; START CALIBRATION</span>
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">play_arrow</span>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- POP-UP MODAL 2: CALIBRATION COMPLETED SUCCESSFULLY -->
+  <div id="success-modal" hidden role="dialog" aria-modal="true" aria-labelledby="success-modal-title" class="fixed inset-0 z-50 bg-navy/50 flex items-center justify-center p-gutter-lg">
+    <div class="bg-surface border border-outline-variant rounded-md shadow-lg max-w-lg w-full p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-start gap-gutter-sm p-gutter-md rounded bg-success-container text-on-success-container">
+        <span class="material-symbols-outlined text-headline-lg shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+        <div class="flex flex-col gap-1">
+          <h2 id="success-modal-title" class="font-headline text-headline-md">CALIBRATION COMPLETED SUCCESSFULLY</h2>
+          <p class="font-body text-body-sm">Front ADAS camera calibration procedure completed. Full diagnostic record is ready.</p>
+        </div>
+      </div>
+
+      <dl class="flex flex-col gap-1.5 font-body text-body-sm">
+        <div class="flex justify-between py-1 border-b border-outline-variant">
+          <dt class="text-on-surface-variant">Vehicle Profile</dt>
+          <dd id="sm-vehicle" class="font-label text-on-surface">Tata Motors Nexon (2024)</dd>
+        </div>
+        <div class="flex justify-between py-1 border-b border-outline-variant">
+          <dt class="text-on-surface-variant">B1 Mounting Error Isolation</dt>
+          <dd class="font-label text-on-success-container">Passed (-1.42° / +0.88°)</dd>
+        </div>
+        <div class="flex justify-between py-1 border-b border-outline-variant">
+          <dt class="text-on-surface-variant">Environmental Error A</dt>
+          <dd class="font-label text-on-success-container">Passed (+2.35° / -0.94°)</dd>
+        </div>
+        <div class="flex justify-between py-1">
+          <dt class="text-on-surface-variant">OEM Image Warping &amp; Calibration</dt>
+          <dd class="font-label text-on-success-container">Completed</dd>
+        </div>
+      </dl>
+
+      <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+        <a href="../01-vehicle-selection/VehicleSelection.html" class="px-gutter-md py-2.5 rounded bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low">
+          START NEW CALIBRATION
+        </a>
+        <a href="../09-calibration-report/CalibrationReport.html" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-navy">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">description</span>
+          <span>VIEW CALIBRATION REPORT</span>
+        </a>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      try {
+        const saved = JSON.parse(localStorage.getItem("ka_selected_vehicle") || "null");
+        if (saved && saved.manufacturer) {
+          const lbl = `${saved.manufacturer} ${saved.model} (${saved.year})`;
+          document.getElementById("sidebar-vehicle-label").textContent = lbl;
+          document.getElementById("cal-vehicle").textContent = lbl;
+          document.getElementById("sm-vehicle").textContent = lbl;
+        }
+      } catch (e) {}
+
+      let warpConfirmed = false;
+      const warpModal = document.getElementById("warp-modal");
+      const warpCb = document.getElementById("warp-modal-checkbox");
+      const warpConfirmBtn = document.getElementById("confirm-warp-modal-btn");
+      const successModal = document.getElementById("success-modal");
+
+      const STEPS = [
+        "Preparing calibration.",
+        "Initiating OEM routine.",
+        "Calibration in progress.",
+        "Waiting for ECU response.",
+        "Reading calibration status.",
+        "Final verification."
+      ];
+      const states = STEPS.map(() => "Pending");
+
+      function renderSteps() {
+        const el = document.getElementById("oem-steps-list");
+        el.innerHTML = "";
+        STEPS.forEach((s, i) => {
+          const st = states[i];
+          let cls = "bg-surface-container text-on-surface-variant";
+          if (st === "Completed") cls = "bg-success-container text-on-success-container";
+          else if (st === "Processing") cls = "bg-primary-container text-on-primary-container";
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between p-gutter-sm rounded bg-surface-container-low border border-outline-variant";
+          row.innerHTML = `<span class="font-body text-body-sm text-on-surface">${s}</span><span class="px-2 py-0.5 rounded-full font-label text-label-sm ${cls}">${st}</span>`;
+          el.appendChild(row);
+        });
+      }
+
+      function runCalibrationRoutine() {
+        document.getElementById("oem-ready-card").hidden = true;
+        document.getElementById("oem-progress-card").hidden = false;
+        renderSteps();
+
+        let idx = 0;
+        function step() {
+          if (idx > 0) states[idx - 1] = "Completed";
+          if (idx < STEPS.length) {
+            states[idx] = "Processing";
+            renderSteps();
+            idx++;
+            setTimeout(step, 380);
+          } else {
+            renderSteps();
+            const pill = document.getElementById("status-pill");
+            pill.setAttribute("data-component-id", "badge-success");
+            pill.setAttribute("data-component-variant", "success");
+            pill.className = "inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md shrink-0";
+            pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span><span>Calibration Successful</span>`;
+            try { localStorage.setItem("ka_stage_4_done", "true"); } catch (e) {}
+            successModal.hidden = false;
+          }
+        }
+        step();
+      }
+
+      document.getElementById("preview-warp-btn").addEventListener("click", () => {
+        warpModal.hidden = false;
+      });
+      document.getElementById("close-warp-modal").addEventListener("click", () => { warpModal.hidden = true; });
+      document.getElementById("cancel-warp-modal").addEventListener("click", () => { warpModal.hidden = true; });
+
+      warpCb.addEventListener("change", () => {
+        warpConfirmBtn.disabled = !warpCb.checked;
+      });
+
+      warpConfirmBtn.addEventListener("click", () => {
+        if (!warpCb.checked) return;
+        warpConfirmed = true;
+        warpModal.hidden = true;
+        document.getElementById("target-verif-text").textContent = "Confirmed by Technician";
+        document.getElementById("target-verif-text").className = "font-label text-label-md text-on-success-container";
+        runCalibrationRoutine();
+      });
+
+      document.getElementById("start-adas-btn").addEventListener("click", () => {
+        if (!warpConfirmed) {
+          warpModal.hidden = false;
+        } else {
+          runCalibrationRoutine();
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>
