@@ -25,9 +25,9 @@
 
       <div class="topbar-right">
         <div class="topbar-meta">
-          <span id="topbar-vehicle-summary">Tata Motors Nexon (2024)</span>
-          <span aria-hidden="true">·</span>
-          <span id="topbar-vin-summary" class="mono">MAT627165R1A04821</span>
+          <span id="topbar-vehicle-summary">No Vehicle Selected</span>
+          <span id="topbar-vin-sep" aria-hidden="true" hidden>·</span>
+          <span id="topbar-vin-summary" class="mono" hidden></span>
         </div>
         <div class="conn-indicator" role="status" aria-live="polite">
           <span class="conn-dot" aria-hidden="true"></span>
@@ -59,18 +59,25 @@
                 <p class="stage-desc">Select the vehicle for which the front ADAS camera calibration is being performed.</p>
               </div>
               <div class="stage-header-actions">
-                <span id="step1-target-badge" class="status-tag is-pass">OEM Target Ready</span>
+                <span id="step1-target-badge" class="status-tag is-muted">No Vehicle Selected</span>
               </div>
             </div>
 
             <div class="grid-2">
-              <!-- Left: Searchable Vehicle Directory & VIN/Shop Info -->
+              <!-- Left: Vehicle VIN & Searchable Vehicle Directory -->
               <div class="panel">
                 <div class="panel-header">
-                  <h2 class="panel-title">Vehicle Directory</h2>
+                  <h2 class="panel-title">Vehicle Identification &amp; Directory</h2>
                   <span class="panel-subtitle mono" id="vehicle-count-label">4 profiles</span>
                 </div>
                 <div class="panel-body">
+                  <div class="vin-lookup-box">
+                    <div class="field">
+                      <label for="input-vin">Vehicle VIN</label>
+                      <input type="text" id="input-vin" class="input mono" placeholder="Enter VIN (e.g. MAT627165R1A04821) or select a vehicle below" autocomplete="off">
+                    </div>
+                  </div>
+
                   <div class="vehicle-toolbar">
                     <div class="search-wrap" style="flex: 1;">
                       <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -90,23 +97,11 @@
                         <tr>
                           <th>Vehicle</th>
                           <th>ADAS Camera</th>
-                          <th>Target Dist.</th>
                           <th>OEM Target</th>
                         </tr>
                       </thead>
                       <tbody id="vehicle-table-body"></tbody>
                     </table>
-                  </div>
-
-                  <div class="field-grid" style="margin-top: 14px;">
-                    <div class="field">
-                      <label for="input-vin">Vehicle VIN (Optional)</label>
-                      <input type="text" id="input-vin" class="input mono" placeholder="e.g. MAT627165R1A04821">
-                    </div>
-                    <div class="field">
-                      <label for="input-technician">Technician (Optional)</label>
-                      <input type="text" id="input-technician" class="input" placeholder="R. Sharma (TECH-104)">
-                    </div>
                   </div>
 
                   <details class="shop-drawer">
@@ -150,57 +145,63 @@
               <div class="panel">
                 <div class="panel-header">
                   <div>
-                    <h2 class="panel-title" id="spec-vehicle-title">Tata Motors Nexon (2024)</h2>
-                    <span class="panel-subtitle" id="spec-vehicle-variant">Fearless+ S (ADAS Pack)</span>
+                    <h2 class="panel-title" id="spec-vehicle-title">No Vehicle Selected</h2>
+                    <span class="panel-subtitle" id="spec-vehicle-variant">Enter a VIN or choose a profile from the directory</span>
                   </div>
                 </div>
                 <div class="panel-body">
-                  <dl class="kv-list">
+                  <div id="spec-empty-box" class="notice-strip is-info">
+                    <div class="notice-main">
+                      <span>Enter a Vehicle VIN above or select a vehicle from the Vehicle Directory to review calibration specifications.</span>
+                    </div>
+                  </div>
+
+                  <dl class="kv-list" id="spec-kv-list" hidden>
                     <div class="kv-row">
                       <dt>Vehicle Identification</dt>
-                      <dd class="mono" id="spec-id">TATA-NEXON-2024-IN</dd>
+                      <dd class="mono" id="spec-id">--</dd>
                     </div>
                     <div class="kv-row">
                       <dt>ADAS Camera Type</dt>
-                      <dd id="spec-camera">Front Monocular (Mando)</dd>
+                      <dd id="spec-camera">--</dd>
                     </div>
                     <div class="kv-row">
                       <dt>Camera Position</dt>
-                      <dd id="spec-position">Upper Center Windshield</dd>
+                      <dd id="spec-position">--</dd>
                     </div>
                     <div class="kv-row">
                       <dt>OEM Calibration Profile</dt>
-                      <dd class="mono" id="spec-procedure">STATIC-KA-NX24</dd>
+                      <dd class="mono" id="spec-procedure">--</dd>
                     </div>
                     <div class="kv-row">
                       <dt>Target Distance</dt>
-                      <dd class="mono" id="spec-distance">1.50 m</dd>
+                      <dd class="mono" id="spec-distance">--</dd>
                     </div>
                     <div class="kv-row">
                       <dt>Target Display Size</dt>
-                      <dd class="mono" id="spec-screen-size">2.80 m × 1.68 m</dd>
+                      <dd class="mono" id="spec-screen-size">--</dd>
                     </div>
                     <div class="kv-row">
                       <dt>OEM Calibration Target</dt>
-                      <dd id="spec-oem-image">Verified</dd>
+                      <dd id="spec-oem-image">--</dd>
                     </div>
                   </dl>
 
-                  <div id="spec-requirements-box" class="notice-strip is-info" style="margin-top: 14px;">
+                  <div id="spec-requirements-box" class="notice-strip is-info" style="margin-top: 14px;" hidden>
                     <div class="notice-main">
-                      <span id="spec-requirements-text">Vehicle positioned in bay, steering wheel centered, ignition ON (engine OFF).</span>
+                      <span id="spec-requirements-text"></span>
                     </div>
                   </div>
 
                   <div id="spec-missing-box" class="notice-strip is-error" style="margin-top: 14px;" hidden>
                     <div class="notice-main">
-                      <span><strong>OEM Calibration Image Missing.</strong> No vehicle-specific OEM target image is stored for this profile. KnightAngle will not substitute another vehicle's target.</span>
+                      <span><strong>OEM Calibration Image Missing.</strong> No vehicle specific OEM target image is stored for this profile. KnightAngle will not substitute another vehicle's target.</span>
                     </div>
                   </div>
                 </div>
                 <div class="panel-footer">
-                  <span class="panel-subtitle" id="step1-footer-note">Ready to proceed</span>
-                  <button type="button" class="btn btn-primary btn-lg" id="confirm-vehicle-btn">
+                  <span class="panel-subtitle" id="step1-footer-note">Select a vehicle or enter VIN to continue</span>
+                  <button type="button" class="btn btn-primary btn-lg" id="confirm-vehicle-btn" disabled>
                     <span>Confirm Vehicle &amp; Continue</span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                       <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -377,7 +378,7 @@
                 </div>
 
                 <div class="report-signoff">
-                  <div class="signoff-line">Technician Signature (<span id="rep-tech-sign">—</span>)</div>
+                  <div class="signoff-line">Technician Signature</div>
                   <div class="signoff-line">Date / Service Stamp</div>
                 </div>
               </article>

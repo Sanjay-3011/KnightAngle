@@ -9,7 +9,6 @@
     shop_phone: "+91 20 2740 8810",
     shop_email: "service@knightangle.io",
     workstation_sn: "KA-WS-202600189",
-    technician: "R. Sharma (TECH-104)",
   };
 
   const DIAGNOSTIC_SYSTEMS_OK = [
@@ -23,6 +22,8 @@
   const VEHICLES = [
     {
       id: "TATA-NEXON-2024-IN",
+      default_vin: "MAT627165R1A04821",
+      vin_prefixes: ["MAT627", "MAT"],
       manufacturer: "Tata Motors",
       model: "Nexon",
       year: 2024,
@@ -43,6 +44,8 @@
     },
     {
       id: "TATA-SAFARI-2024-IN",
+      default_vin: "MAT631402R1C19408",
+      vin_prefixes: ["MAT631"],
       manufacturer: "Tata Motors",
       model: "Safari",
       year: 2024,
@@ -63,6 +66,8 @@
     },
     {
       id: "MAHINDRA-XUV700-2024-IN",
+      default_vin: "MA1YU2WRXR6D11204",
+      vin_prefixes: ["MA1"],
       manufacturer: "Mahindra",
       model: "XUV700",
       year: 2024,
@@ -83,6 +88,8 @@
     },
     {
       id: "HYUNDAI-CRETA-2024-IN",
+      default_vin: "MALC381CLR1M82910",
+      vin_prefixes: ["MAL"],
       manufacturer: "Hyundai",
       model: "Creta",
       year: 2024,
@@ -107,7 +114,8 @@
   const appState = {
     currentStep: 1,
     step1Confirmed: false,
-    selectedVehicle: { ...VEHICLES[0], vin: "MAT627165R1A04821" },
+    selectedVehicle: null,
+    vinText: "",
     repairShop: { ...DEFAULT_REPAIR_SHOP },
     checklist: {
       positioning_confirmed: false,
@@ -203,7 +211,6 @@
       app_version: veh.app_version || "V1.00.024",
       diagnostic_path: veh.diagnostic_path || "ADAS Calibration",
       oem_image_file: veh.oem_image_file,
-      technician: shop.technician,
       bay_name: shop.shop_name,
       passed: true,
       status: "Success",
@@ -249,7 +256,6 @@
       ["shop_phone", shop.shop_phone || ""],
       ["shop_email", shop.shop_email || ""],
       ["workstation_sn", shop.workstation_sn || ""],
-      ["technician", shop.technician || r.technician || ""],
       ["year", r.year],
       ["manufacturer", r.manufacturer],
       ["model", r.model],
@@ -392,7 +398,7 @@
     // Sign-off lines
     addLine(left, top, left + 230, top, "0.796 0.835 0.882");
     addLine(left + 285, top, left + width, top, "0.796 0.835 0.882");
-    addText(left, top + 12, "F1", 8.5, "0.278 0.333 0.412", `Technician Signature (${shop.technician || r.technician || "Technician"})`);
+    addText(left, top + 12, "F1", 8.5, "0.278 0.333 0.412", "Technician Signature");
     addText(left + 285, top + 12, "F1", 8.5, "0.278 0.333 0.412", "Date / Service Stamp");
 
     const stream = ops.join("\n");
@@ -456,7 +462,18 @@
     if (veh) {
       const title = `${veh.manufacturer} ${veh.model} (${veh.year})`;
       $("topbar-vehicle-summary").textContent = title;
-      $("topbar-vin-summary").textContent = veh.vin || "VIN Not Set";
+      if (veh.vin) {
+        $("topbar-vin-sep").hidden = false;
+        $("topbar-vin-summary").hidden = false;
+        $("topbar-vin-summary").textContent = veh.vin;
+      } else {
+        $("topbar-vin-sep").hidden = true;
+        $("topbar-vin-summary").hidden = true;
+      }
+    } else {
+      $("topbar-vehicle-summary").textContent = "No Vehicle Selected";
+      $("topbar-vin-sep").hidden = true;
+      $("topbar-vin-summary").hidden = true;
     }
 
     syncInputFields();
@@ -467,7 +484,6 @@
   }
 
   function syncInputFields() {
-    const veh = appState.selectedVehicle || {};
     const shop = appState.repairShop || {};
 
     const syncVal = (id, val) => {
@@ -477,8 +493,7 @@
       }
     };
 
-    syncVal("input-vin", veh.vin || "");
-    syncVal("input-technician", shop.technician || "");
+    syncVal("input-vin", appState.vinText || "");
     syncVal("input-shop-name", shop.shop_name || "");
     syncVal("input-shop-address", shop.shop_address || "");
     syncVal("input-shop-zip", shop.shop_zip || "");
@@ -517,7 +532,7 @@
     $("vehicle-count-label").textContent = `${filtered.length} of ${VEHICLES.length} profiles`;
 
     if (filtered.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:18px; color:var(--text-muted);">No matching vehicle profiles.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:18px; color:var(--text-muted);">No matching vehicle profiles.</td></tr>`;
       return;
     }
 
@@ -537,7 +552,6 @@
               <div>${escapeHtml(v.camera_type)}</div>
               <div class="vehicle-sub mono">${escapeHtml(v.procedure)}</div>
             </td>
-            <td class="mono">${Number(v.target_distance_m).toFixed(2)} m</td>
             <td>${targetBadge}</td>
           </tr>
         `;
@@ -558,7 +572,30 @@
 
   function renderVehicleSpecs() {
     const v = appState.selectedVehicle;
-    if (!v) return;
+    const badge = $("step1-target-badge");
+    const emptyBox = $("spec-empty-box");
+    const kvList = $("spec-kv-list");
+    const reqBox = $("spec-requirements-box");
+    const missBox = $("spec-missing-box");
+    const btn = $("confirm-vehicle-btn");
+    const footerNote = $("step1-footer-note");
+
+    if (!v) {
+      $("spec-vehicle-title").textContent = "No Vehicle Selected";
+      $("spec-vehicle-variant").textContent = "Enter a VIN or choose a profile from the directory";
+      badge.className = "status-tag is-muted";
+      badge.textContent = "No Vehicle Selected";
+      emptyBox.hidden = false;
+      kvList.hidden = true;
+      reqBox.hidden = true;
+      missBox.hidden = true;
+      btn.disabled = true;
+      footerNote.textContent = "Select a vehicle or enter VIN to continue";
+      return;
+    }
+
+    emptyBox.hidden = true;
+    kvList.hidden = false;
 
     $("spec-vehicle-title").textContent = `${v.manufacturer} ${v.model} (${v.year})`;
     $("spec-vehicle-variant").textContent = v.variant || "";
@@ -569,12 +606,6 @@
     $("spec-distance").textContent = `${Number(v.target_distance_m || 0).toFixed(2)} m`;
     $("spec-screen-size").textContent = `${Number(v.target_width_m || 0).toFixed(2)} m × ${Number(v.target_height_m || 0).toFixed(2)} m`;
     $("spec-oem-image").textContent = v.oem_image_available ? "Verified" : "Not Stored";
-
-    const badge = $("step1-target-badge");
-    const reqBox = $("spec-requirements-box");
-    const missBox = $("spec-missing-box");
-    const btn = $("confirm-vehicle-btn");
-    const footerNote = $("step1-footer-note");
 
     if (v.oem_image_available) {
       badge.className = "status-tag is-pass";
@@ -590,14 +621,58 @@
       reqBox.hidden = true;
       missBox.hidden = false;
       btn.disabled = true;
-      footerNote.textContent = "Calibration blocked: missing vehicle-specific OEM target";
+      footerNote.textContent = "Calibration blocked: missing vehicle specific OEM target";
     }
   }
 
+  function matchVehicleFromVin(vinRaw) {
+    const vin = String(vinRaw || "").trim().toUpperCase();
+    if (!vin) return null;
+
+    const exact = VEHICLES.find((v) => v.default_vin.toUpperCase() === vin);
+    if (exact) return exact;
+
+    let best = null;
+    let bestLen = 0;
+    for (const v of VEHICLES) {
+      for (const prefix of v.vin_prefixes || []) {
+        if (vin.startsWith(prefix) && prefix.length > bestLen) {
+          best = v;
+          bestLen = prefix.length;
+        }
+      }
+    }
+    if (best) return best;
+
+    return VEHICLES.find((v) => vin.includes(v.model.toUpperCase()) || vin.includes(v.manufacturer.toUpperCase())) || null;
+  }
+
+  function onVinInput() {
+    const raw = ($("input-vin").value || "").trim().toUpperCase();
+    appState.vinText = raw;
+
+    if (!raw) {
+      appState.selectedVehicle = null;
+      renderAll();
+      return;
+    }
+
+    const matched = matchVehicleFromVin(raw);
+    if (matched) {
+      appState.selectedVehicle = { ...matched, vin: raw };
+    } else if (appState.selectedVehicle) {
+      appState.selectedVehicle.vin = raw;
+    }
+    renderAll();
+  }
+
   function saveSessionMeta() {
-    appState.selectedVehicle.vin = ($("input-vin").value || "").trim();
+    const rawVin = ($("input-vin").value || "").trim().toUpperCase();
+    appState.vinText = rawVin;
+    if (appState.selectedVehicle) {
+      appState.selectedVehicle.vin = rawVin;
+    }
     const fields = [
-      ["technician", "input-technician"],
       ["shop_name", "input-shop-name"],
       ["shop_address", "input-shop-address"],
       ["shop_zip", "input-shop-zip"],
@@ -615,7 +690,9 @@
   function selectVehicle(vehicleId) {
     const found = VEHICLES.find((v) => v.id === vehicleId);
     if (!found) return;
-    appState.selectedVehicle = { ...found, vin: ($("input-vin").value || "").trim() || "MAT627165R1A04821" };
+    appState.vinText = found.default_vin;
+    appState.selectedVehicle = { ...found, vin: found.default_vin };
+    $("input-vin").value = found.default_vin;
     saveSessionMeta();
   }
 
@@ -892,7 +969,6 @@
       $("rep-sw-ver").textContent = "—";
       $("rep-app-ver").textContent = "—";
       $("rep-diag-path").textContent = "ADAS Calibration";
-      $("rep-tech-sign").textContent = "—";
       renderSystemsRows("rep-pre-systems", []);
       renderSystemsRows("rep-post-systems", []);
       return;
@@ -928,7 +1004,6 @@
     resultEl.textContent = scan.result || r.status || "Success";
     resultEl.className = r.passed ? "report-result-ok" : "status-tag is-fail";
     $("rep-scan-type").textContent = scan.calibration_type || "Static Target Calibration";
-    $("rep-tech-sign").textContent = shop.technician || r.technician || "Technician";
   }
 
   function exportSelectedReport(format) {
@@ -948,6 +1023,8 @@
     appState.modalOpen = false;
     $("cal-modal").hidden = true;
     appState.step1Confirmed = false;
+    appState.selectedVehicle = null;
+    appState.vinText = "";
     appState.checklist = {
       positioning_confirmed: false,
       visibility_confirmed: false,
@@ -974,9 +1051,10 @@
     $("vehicle-search").addEventListener("input", renderVehicleTable);
     $("vehicle-make-filter").addEventListener("change", renderVehicleTable);
 
+    $("input-vin").addEventListener("input", onVinInput);
+    $("input-vin").addEventListener("change", saveSessionMeta);
+
     [
-      "input-vin",
-      "input-technician",
       "input-shop-name",
       "input-shop-address",
       "input-shop-zip",

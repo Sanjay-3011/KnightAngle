@@ -700,6 +700,14 @@ body {
 
 /* ---------- Step 1: Vehicle Table ---------- */
 
+.vin-lookup-box {
+  padding: 12px;
+  margin-bottom: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
 .vehicle-toolbar {
   display: flex;
   align-items: center;
