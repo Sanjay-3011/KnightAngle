@@ -777,8 +777,8 @@
       titleEl.textContent = "Confirm Calibration Board";
       promptView.hidden = false;
       $("modal-prompt-title").textContent = "Scan complete: Module alignment applied.";
-      $("modal-prompt-body").textContent =
-        `The mounting offset has been isolated and applied to the reference camera.\nCheck the calibration monitor, confirm that the ChArUco board is displayed, and ensure the distance between the ChArUco board display and the front of the car is ${distStr}.`;
+      $("modal-prompt-body").innerHTML =
+        `The mounting offset has been isolated and applied to the reference camera.<br>Check the calibration monitor, confirm that the ChArUco board is displayed, and ensure the distance between the ChArUco board display and the front of the car is ${escapeHtml(distStr)}.`;
       footer.hidden = false;
       closeBtn.hidden = false;
       cancelBtn.hidden = false;
@@ -802,8 +802,8 @@
       titleEl.textContent = "Confirm Warped Image & Start Calibration";
       promptView.hidden = false;
       $("modal-prompt-title").textContent = "Inverse warping complete.";
-      $("modal-prompt-body").textContent =
-        `The corrected OEM calibration image is now shown on the monitor.\nConfirm that the warped image is displayed properly and ensure the distance between the display and the front of the car remains ${distStr} before starting ADAS calibration.`;
+      $("modal-prompt-body").innerHTML =
+        `The corrected OEM calibration image is now shown on the monitor.<br>Confirm that the warped image is displayed properly and ensure the distance between the display and the front of the car remains ${escapeHtml(distStr)} before starting ADAS calibration.`;
       footer.hidden = false;
       closeBtn.hidden = false;
       cancelBtn.hidden = false;
